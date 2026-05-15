@@ -30,8 +30,9 @@ export default function Checkout() {
     setLoading(true);
     try {
       await api.post('/orders', {
-        items: cartItems.map(i => ({ product: i._id, name: i.name, price: i.price, quantity: i.quantity })),
-        shippingAddress: shipping, paymentMethod, total,
+        items: cartItems.map(i => ({ product: i._id, quantity: i.quantity })),
+        shippingAddress: shipping,
+        paymentMethod,
       });
       clearCart();
       setStep(2);
@@ -135,7 +136,7 @@ export default function Checkout() {
                 <div className="bg-green-50 rounded-2xl p-4 text-sm text-green-700 font-medium mb-6">🚚 Votre commande sera livrée dans 24-48h</div>
                 <div className="flex gap-3 justify-center">
                   <button onClick={() => navigate('/')} className="px-5 py-3 border border-gray-200 text-gray-700 font-semibold rounded-2xl hover:bg-gray-50 transition-colors">Accueil</button>
-                  <button onClick={() => navigate('/dashboard/orders')} className="px-5 py-3 bg-green-600 text-white font-semibold rounded-2xl hover:bg-green-700 transition-colors">Mes commandes</button>
+                  <button onClick={() => navigate('/dashboard?tab=orders')} className="px-5 py-3 bg-green-600 text-white font-semibold rounded-2xl hover:bg-green-700 transition-colors">Mes commandes</button>
                 </div>
               </div>
             )}

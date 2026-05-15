@@ -105,6 +105,7 @@ export default function AdminDashboard() {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [products, setProducts] = useState([]);
+  const [editingProduct, setEditingProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   
 
@@ -130,7 +131,7 @@ export default function AdminDashboard() {
 
   const handleLogout = () => { logout(); navigate('/'); };
   const handleViewProduct = (productId) => navigate(`/products/${productId}`);
-  const handleEditProduct = (productId) => navigate(`/products/${productId}`);
+  const handleEditProduct = (product) => setEditingProduct(product);
   const handleDeleteProduct = async (productId) => {
     const confirmed = window.confirm('Supprimer ce produit ?');
     if (!confirmed) return;
@@ -356,7 +357,7 @@ export default function AdminDashboard() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleEditProduct(p._id)}
+                              onClick={() => handleEditProduct(p)}
                               aria-label={`Modifier ${p.name}`}
                               title="Modifier"
                               className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-all hover:bg-green-50 hover:text-green-600 focus:outline-none focus:ring-2 focus:ring-green-200"
@@ -379,6 +380,14 @@ export default function AdminDashboard() {
                   </tbody>
                 </table>
               </div>
+              {editingProduct && (
+                <AddProduct
+                  key={editingProduct._id}
+                  productToEdit={editingProduct}
+                  onCreated={fetchProducts}
+                  onClose={() => setEditingProduct(null)}
+                />
+              )}
             </div>
           )}
 

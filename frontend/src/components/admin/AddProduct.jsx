@@ -3,6 +3,9 @@ import api from '../../lib/api';
 import toast from 'react-hot-toast';
 import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
+import ImageIcon from '@mui/icons-material/Image';
+import DeleteIcon from '@mui/icons-material/Delete';
 
 const EMPTY_PRODUCT = {
   name: '',
@@ -25,81 +28,177 @@ const EMPTY_PRODUCT = {
   isActive: true,
 };
 
-const AddProduct = ({ onCreated }) => {
-  const [showModal, setShowModal] = useState(false);
-  const [product, setProduct] = useState(EMPTY_PRODUCT);
+const inputClass = 'w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm transition-all focus:border-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/20';
+const PRODUCT_FORM_KEYS = [
+  'name',
+  'description',
+  'ingredients',
+  'price',
+  'originalPrice',
+  'category',
+  'categories',
+  'subCategories',
+  'brand',
+  'image',
+  'stock',
+  'rating',
+  'numReviews',
+  'tags',
+  'isNew',
+  'isFeatured',
+  'isActive',
+];
+const relationId = (value) => (typeof value === 'object' && value?._id ? value._id : value || '');
+
+function normalizeProduct(item) {
+  if (!item) return EMPTY_PRODUCT;
+
+  const categories = Array.isArray(item.categories) ? item.categories.map(relationId).filter(Boolean) : [];
+  const subCategories = Array.isArray(item.subCategories) ? item.subCategories.map(relationId).filter(Boolean) : [];
+
+  return {
+    ...EMPTY_PRODUCT,
+    ...item,
+    categories,
+    subCategories,
+    brand: relationId(item.brand),
+    originalPrice: item.originalPrice ?? null,
+    tags: Array.isArray(item.tags) ? item.tags : [],
+    images: Array.isArray(item.images) ? item.images : [],
+  };
+}
+
+function ImagePicker({ label, multiple = false, preview, previews = [], onChange, onRemovePreview }) {
+  return (
+    <div className="rounded-2xl border border-dashed border-gray-200 bg-gray-50/70 p-4">
+      <label className="mb-2 block text-xs font-semibold text-gray-700">{label}</label>
+      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-gray-200 bg-white px-4 py-5 text-center transition hover:border-green-300 hover:bg-green-50/50">
+        <CloudUploadIcon sx={{ fontSize: 28 }} className="text-green-600" />
+        <span className="mt-2 text-sm font-semibold text-gray-800">Importer depuis l'ordinateur</span>
+        <span className="mt-1 text-xs text-gray-400">PNG, JPG, WEBP</span>
+        <input type="file" accept="image/*" multiple={multiple} onChange={onChange} className="hidden" />
+      </label>
+
+      {preview && (
+        <div className="mt-3 overflow-hidden rounded-xl border border-gray-200 bg-white">
+          <img src={preview} alt={label} className="h-36 w-full object-cover" />
+        </div>
+      )}
+
+      {previews.length > 0 && (
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          {previews.map((src, index) => (
+            <div key={`${src}-${index}`} className="group relative overflow-hidden rounded-xl border border-gray-200 bg-white">
+              <img src={src} alt={`${label} ${index + 1}`} className="h-16 w-full object-cover" />
+              {onRemovePreview && (
+                <button
+                  type="button"
+                  onClick={() => onRemovePreview(src)}
+                  className="absolute right-1 top-1 hidden rounded-lg bg-white/90 p-1 text-red-600 shadow group-hover:block"
+                  aria-label="Retirer l'image"
+                >
+                  <DeleteIcon sx={{ fontSize: 14 }} />
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
+  const initialProduct = normalizeProduct(productToEdit);
+  const [showModal, setShowModal] = useState(Boolean(productToEdit));
+  const [product, setProduct] = useState(initialProduct);
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [mainImageFile, setMainImageFile] = useState(null);
-  const [mainImagePreview, setMainImagePreview] = useState('');
+  const [mainImagePreview, setMainImagePreview] = useState(initialProduct.image || '');
   const [galleryFiles, setGalleryFiles] = useState([]);
   const [galleryPreviews, setGalleryPreviews] = useState([]);
   const [saving, setSaving] = useState(false);
 
+  const isEditing = Boolean(productToEdit?._id);
+  const selectedCategory = product.categories[0] || '';
+  const selectedSubCategory = product.subCategories[0] || '';
+
   useEffect(() => {
     if (!showModal) return;
     Promise.all([
-      api.get('/categories'),
-      api.get('/subcategories'),
-      api.get('/brands'),
+      api.get('/categories?limit=500&status=active'),
+      api.get('/subcategories?limit=500&status=active'),
+      api.get('/brands?limit=500&status=active'),
     ])
       .then(([categoryRes, subCategoryRes, brandRes]) => {
         setCategories(categoryRes.data?.categories || []);
         setSubCategories(subCategoryRes.data?.subCategories || []);
         setBrands(brandRes.data?.brands || []);
       })
-      .catch(() => toast.error('Erreur lors du chargement des catégories et marques'));
+      .catch(() => toast.error('Erreur lors du chargement des categories et marques'));
   }, [showModal]);
 
   const availableSubCategories = useMemo(() => {
-    if (product.categories.length === 0) return subCategories;
-    return subCategories.filter((subCategory) => {
-      const categoryId = subCategory.category?._id || subCategory.category;
-      return product.categories.includes(categoryId);
-    });
-  }, [product.categories, subCategories]);
+    if (!selectedCategory) return [];
+    return subCategories.filter((subCategory) => relationId(subCategory.categoryId || subCategory.category) === selectedCategory);
+  }, [selectedCategory, subCategories]);
 
-  const handleChange = (e) => {
-    const { name, value, type, checked, selectedOptions } = e.target;
+  const availableBrands = useMemo(() => {
+    return brands.filter((brand) => {
+      const brandCategory = relationId(brand.categoryId || brand.category);
+      const brandSubCategory = relationId(brand.subCategoryId || brand.subCategory);
+      const categoryMatches = !brandCategory || brandCategory === selectedCategory;
+      const subCategoryMatches = !selectedSubCategory || !brandSubCategory || brandSubCategory === selectedSubCategory;
+      return categoryMatches && subCategoryMatches;
+    });
+  }, [brands, selectedCategory, selectedSubCategory]);
+
+  const handleChange = (event) => {
+    const { name, value, type, checked } = event.target;
     if (type === 'checkbox') {
-      setProduct(p => ({ ...p, [name]: checked }));
-    } else if (name === 'categories' || name === 'subCategories') {
-      const values = Array.from(selectedOptions).map(option => option.value);
-      setProduct(p => ({
-        ...p,
-        [name]: values,
-        ...(name === 'categories'
-          ? {
-              subCategories: p.subCategories.filter(id => {
-                const subCategory = subCategories.find(sub => sub._id === id);
-                const categoryId = subCategory?.category?._id || subCategory?.category;
-                return values.includes(categoryId);
-              }),
-            }
-          : {}),
-      }));
+      setProduct((current) => ({ ...current, [name]: checked }));
     } else if (['price', 'originalPrice', 'stock', 'rating', 'numReviews'].includes(name)) {
-      setProduct(p => ({ ...p, [name]: value === '' ? null : Number(value) }));
+      setProduct((current) => ({ ...current, [name]: value === '' ? null : Number(value) }));
     } else if (name === 'tags') {
-      setProduct(p => ({ ...p, tags: value.split(',').map(t => t.trim()).filter(Boolean) }));
-    } else if (name === 'images') {
-      setProduct(p => ({ ...p, images: value.split(',').map(u => u.trim()).filter(Boolean) }));
+      setProduct((current) => ({ ...current, tags: value.split(',').map((tag) => tag.trim()).filter(Boolean) }));
     } else {
-      setProduct(p => ({ ...p, [name]: value }));
+      setProduct((current) => ({ ...current, [name]: value }));
     }
   };
 
-  const handleMainImageChange = (e) => {
-    const file = e.target.files?.[0];
-    setMainImageFile(file || null);
-    setMainImagePreview(file ? URL.createObjectURL(file) : '');
+  const handleCategoryChange = (event) => {
+    const categoryId = event.target.value;
+    const category = categories.find((item) => item._id === categoryId);
+    setProduct((current) => ({
+      ...current,
+      category: category?.name || '',
+      categories: categoryId ? [categoryId] : [],
+      subCategories: [],
+      brand: '',
+    }));
   };
 
-  const handleGalleryChange = (e) => {
-    const files = Array.from(e.target.files || []);
+  const handleSubCategoryChange = (event) => {
+    const subCategoryId = event.target.value;
+    setProduct((current) => ({
+      ...current,
+      subCategories: subCategoryId ? [subCategoryId] : [],
+      brand: '',
+    }));
+  };
+
+  const handleMainImageChange = (event) => {
+    const file = event.target.files?.[0];
+    setMainImageFile(file || null);
+    setMainImagePreview(file ? URL.createObjectURL(file) : product.image || '');
+  };
+
+  const handleGalleryChange = (event) => {
+    const files = Array.from(event.target.files || []);
     setGalleryFiles(files);
-    setGalleryPreviews(files.map(file => URL.createObjectURL(file)));
+    setGalleryPreviews(files.map((file) => URL.createObjectURL(file)));
   };
 
   const resetImageUploads = () => {
@@ -112,35 +211,48 @@ const AddProduct = ({ onCreated }) => {
   const buildProductFormData = () => {
     const formData = new FormData();
 
-    Object.entries(product).forEach(([key, value]) => {
+    PRODUCT_FORM_KEYS.forEach((key) => {
+      const value = product[key];
       if (key === 'images') return;
       if (Array.isArray(value)) {
-        value.forEach(item => formData.append(key, item));
+        value.forEach((item) => formData.append(key, item));
       } else if (value !== null && value !== undefined) {
         formData.append(key, value);
       }
     });
 
-    product.images.forEach(url => formData.append('images', url));
+    product.images.forEach((url) => formData.append('images', url));
     if (mainImageFile) formData.append('image', mainImageFile);
-    galleryFiles.forEach(file => formData.append('images', file));
+    galleryFiles.forEach((file) => formData.append('images', file));
 
     return formData;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+
+    if (!selectedCategory) {
+      toast.error('Selectionnez une categorie');
+      return;
+    }
+
     setSaving(true);
     try {
-      // api instance automatically sends JWT Bearer token
-      await api.post('/products', buildProductFormData());
-      toast.success('Produit ajouté avec succès !');
+      if (isEditing) {
+        await api.put(`/products/${productToEdit._id}`, buildProductFormData());
+        toast.success('Produit mis a jour');
+      } else {
+        await api.post('/products', buildProductFormData());
+        toast.success('Produit ajoute avec succes');
+      }
+
       setProduct(EMPTY_PRODUCT);
       resetImageUploads();
       setShowModal(false);
       onCreated?.();
+      onClose?.();
     } catch (err) {
-      toast.error(err?.response?.data?.message || 'Erreur lors de l\'ajout du produit');
+      toast.error(err?.response?.data?.message || 'Erreur lors de la sauvegarde du produit');
     } finally {
       setSaving(false);
     }
@@ -150,172 +262,137 @@ const AddProduct = ({ onCreated }) => {
     setShowModal(false);
     setProduct(EMPTY_PRODUCT);
     resetImageUploads();
+    onClose?.();
   };
 
   return (
     <>
-      <button
-        onClick={() => setShowModal(true)}
-        className="flex items-center gap-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold text-sm rounded-xl transition-colors"
-      >
-        <AddIcon sx={{ fontSize: 16 }} /> Ajouter un produit
-      </button>
+      {!isEditing && (
+        <button
+          type="button"
+          onClick={() => setShowModal(true)}
+          className="flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-700"
+        >
+          <AddIcon sx={{ fontSize: 16 }} /> Ajouter un produit
+        </button>
+      )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-              <h2 className="text-lg font-bold text-gray-900">Ajouter un produit</h2>
-              <button onClick={handleClose} className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+              <div>
+                <h2 className="text-lg font-black text-gray-900">{isEditing ? 'Modifier le produit' : 'Ajouter un produit'}</h2>
+                <p className="text-xs text-gray-400">Categorie parent, sous-categorie enfant, marque liee.</p>
+              </div>
+              <button type="button" onClick={handleClose} className="rounded-lg p-1.5 text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-600">
                 <CloseIcon sx={{ fontSize: 18 }} />
               </button>
             </div>
 
-            {/* Form */}
-            <form id="add-product-form" onSubmit={handleSubmit} className="overflow-y-auto flex-1 px-6 py-5 space-y-4">
-              {/* Name */}
+            <form id="product-form" onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Nom du produit *</label>
-                <input type="text" name="name" value={product.name} onChange={handleChange} required
-                  placeholder="Ex: Bioderma Sensibio H2O"
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all" />
-              </div>
-
-              {/* Brand & Category */}
-              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Marque *</label>
-                  <select name="brand" value={product.brand} onChange={handleChange} required
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all">
-                    <option value="">Sélectionner...</option>
-                    {brands.map(brand => <option key={brand._id} value={brand._id}>{brand.name}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Catégories *</label>
-                  <select name="categories" value={product.categories} onChange={handleChange} required multiple
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all">
-                    {categories.map(category => <option key={category._id} value={category._id}>{category.name}</option>)}
-                  </select>
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Nom du produit *</label>
+                  <input type="text" name="name" value={product.name} onChange={handleChange} required placeholder="Ex: Bioderma Sensibio H2O" className={inputClass} />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Sous-catégories</label>
-                <select name="subCategories" value={product.subCategories} onChange={handleChange} multiple
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all">
-                  {availableSubCategories.map(subCategory => (
-                    <option key={subCategory._id} value={subCategory._id}>{subCategory.name}</option>
-                  ))}
-                </select>
+              <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <div className="mb-3 flex items-center gap-2 text-sm font-bold text-gray-900">
+                  <ImageIcon sx={{ fontSize: 18 }} className="text-green-600" />
+                  Classification
+                </div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-gray-700">Parent *</label>
+                    <select value={selectedCategory} onChange={handleCategoryChange} required className={inputClass}>
+                      <option value="">Categorie</option>
+                      {categories.map((category) => <option key={category._id} value={category._id}>{category.name}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-gray-700">Enfant</label>
+                    <select value={selectedSubCategory} onChange={handleSubCategoryChange} className={inputClass} disabled={!selectedCategory}>
+                      <option value="">{selectedCategory ? 'Sous-categorie' : 'Choisir le parent'}</option>
+                      {availableSubCategories.map((subCategory) => <option key={subCategory._id} value={subCategory._id}>{subCategory.name}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-gray-700">Grandchild</label>
+                    <select name="brand" value={product.brand} onChange={handleChange} className={inputClass} disabled={!selectedCategory}>
+                      <option value="">{selectedCategory ? 'Marque liee' : 'Choisir le parent'}</option>
+                      {availableBrands.map((brand) => <option key={brand._id} value={brand._id}>{brand.name}</option>)}
+                    </select>
+                  </div>
+                </div>
               </div>
 
-              {/* Price & Original Price & Stock */}
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Prix (MAD) *</label>
-                  <input type="number" name="price" value={product.price} onChange={handleChange} required min="0" step="0.01"
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all" />
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Prix (MAD) *</label>
+                  <input type="number" name="price" value={product.price} onChange={handleChange} required min="0" step="0.01" className={inputClass} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Prix original</label>
-                  <input type="number" name="originalPrice" value={product.originalPrice ?? ''} onChange={handleChange} min="0" step="0.01"
-                    placeholder="Optionnel"
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all" />
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Prix original</label>
+                  <input type="number" name="originalPrice" value={product.originalPrice ?? ''} onChange={handleChange} min="0" step="0.01" placeholder="Optionnel" className={inputClass} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Stock *</label>
-                  <input type="number" name="stock" value={product.stock} onChange={handleChange} required min="0"
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all" />
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Stock *</label>
+                  <input type="number" name="stock" value={product.stock} onChange={handleChange} required min="0" className={inputClass} />
                 </div>
               </div>
 
-              {/* Description */}
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Description *</label>
-                <textarea name="description" value={product.description} onChange={handleChange} required rows={3}
-                  placeholder="Description détaillée du produit..."
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all resize-none" />
-              </div>
-
-              {/* Ingredients */}
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Ingrédients</label>
-                <textarea name="ingredients" value={product.ingredients} onChange={handleChange} rows={2}
-                  placeholder="Aqua, PEG-6..."
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all resize-none" />
-              </div>
-
-              {/* Image upload */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Image principale</label>
-                  <input type="file" accept="image/*" onChange={handleMainImageChange}
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-green-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-green-700 focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all" />
-                  {(mainImagePreview || product.image) && (
-                    <img src={mainImagePreview || product.image} alt="Aperçu principal" className="mt-3 h-28 w-28 rounded-xl object-cover border border-gray-200 bg-gray-50" />
-                  )}
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Description *</label>
+                  <textarea name="description" value={product.description} onChange={handleChange} required rows={4} placeholder="Description detaillee du produit..." className={`${inputClass} resize-none`} />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1.5">Galerie d'images</label>
-                  <input type="file" accept="image/*" multiple onChange={handleGalleryChange}
-                    className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-green-50 file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-green-700 focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all" />
-                  {galleryPreviews.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {galleryPreviews.map((preview, index) => (
-                        <img key={preview} src={preview} alt={`Aperçu galerie ${index + 1}`} className="h-16 w-16 rounded-lg object-cover border border-gray-200 bg-gray-50" />
-                      ))}
-                    </div>
-                  )}
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Ingredients</label>
+                  <textarea name="ingredients" value={product.ingredients} onChange={handleChange} rows={4} placeholder="Aqua, PEG-6..." className={`${inputClass} resize-none`} />
                 </div>
               </div>
 
-              {/* Image URL */}
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Image principale (URL optionnelle)</label>
-                <input type="url" name="image" value={product.image} onChange={handleChange}
-                  placeholder="https://..."
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all" />
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <ImagePicker label="Image principale" preview={mainImagePreview || product.image} onChange={handleMainImageChange} />
+                <ImagePicker
+                  label="Galerie"
+                  multiple
+                  previews={[...product.images, ...galleryPreviews]}
+                  onChange={handleGalleryChange}
+                  onRemovePreview={(src) => setProduct((current) => ({ ...current, images: current.images.filter((image) => image !== src) }))}
+                />
               </div>
 
-              {/* Tags */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">Tags <span className="text-gray-400 font-normal">(séparés par virgule)</span></label>
-                <input type="text" name="tags" value={product.tags.join(', ')} onChange={handleChange}
-                  placeholder="hydratant, anti-âge, bio"
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all" />
+                <label className="mb-1.5 block text-xs font-semibold text-gray-700">Tags <span className="font-normal text-gray-400">(separes par virgule)</span></label>
+                <input type="text" name="tags" value={product.tags.join(', ')} onChange={handleChange} placeholder="hydratant, anti-age, bio" className={inputClass} />
               </div>
 
-              {/* Checkboxes */}
-              <div className="flex items-center gap-6 pt-1">
+              <div className="flex flex-wrap items-center gap-6 pt-1">
                 {[
                   { name: 'isNew', label: 'Nouveau' },
                   { name: 'isFeatured', label: 'En vedette' },
                   { name: 'isActive', label: 'Actif' },
                 ].map(({ name, label }) => (
-                  <label key={name} className="flex items-center gap-2 cursor-pointer select-none">
-                    <div onClick={() => setProduct(p => ({ ...p, [name]: !p[name] }))}
-                      className={`w-9 h-5 rounded-full transition-colors relative ${product[name] ? 'bg-green-600' : 'bg-gray-200'}`}>
-                      <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${product[name] ? 'translate-x-4' : 'translate-x-0.5'}`} />
-                    </div>
+                  <label key={name} className="flex cursor-pointer select-none items-center gap-2">
+                    <span onClick={() => setProduct((current) => ({ ...current, [name]: !current[name] }))} className={`relative h-5 w-9 rounded-full transition-colors ${product[name] ? 'bg-green-600' : 'bg-gray-200'}`}>
+                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${product[name] ? 'translate-x-4' : 'translate-x-0.5'}`} />
+                    </span>
                     <span className="text-sm font-medium text-gray-700">{label}</span>
                   </label>
                 ))}
               </div>
             </form>
 
-            {/* Footer */}
-            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100">
-              <button type="button" onClick={handleClose} className="px-5 py-2.5 border border-gray-200 text-gray-700 font-semibold text-sm rounded-xl hover:bg-gray-50 transition-colors">
+            <div className="flex items-center justify-end gap-3 border-t border-gray-100 px-6 py-4">
+              <button type="button" onClick={handleClose} className="rounded-xl border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50">
                 Annuler
               </button>
-              <button type="submit" form="add-product-form" disabled={saving}
-                className="px-5 py-2.5 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white font-semibold text-sm rounded-xl transition-colors flex items-center gap-2">
-                {saving
-                  ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  : <AddIcon sx={{ fontSize: 16 }} />}
-                {saving ? 'Ajout en cours...' : 'Ajouter le produit'}
+              <button type="submit" form="product-form" disabled={saving} className="flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-700 disabled:bg-gray-300">
+                {saving ? <div className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" /> : <AddIcon sx={{ fontSize: 16 }} />}
+                {saving ? 'Sauvegarde...' : isEditing ? 'Sauvegarder' : 'Ajouter le produit'}
               </button>
             </div>
           </div>

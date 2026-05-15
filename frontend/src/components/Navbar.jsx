@@ -122,7 +122,7 @@ export default function Navbar() {
                                         <Link to="/dashboard" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-green-600 transition-colors">
                                             <PersonIcon sx={{ fontSize: 16 }} /> Mon compte
                                         </Link>
-                                        <Link to="/dashboard/orders" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-green-600 transition-colors">
+                                        <Link to="/dashboard?tab=orders" className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 hover:text-green-600 transition-colors">
                                             <Inventory2Icon sx={{ fontSize: 16 }} /> Mes commandes
                                         </Link>
                                         {isAdmin && (
