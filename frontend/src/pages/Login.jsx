@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import MailIcon from '@mui/icons-material/Mail';
 import LockIcon from '@mui/icons-material/Lock';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import AddIcon from '@mui/icons-material/Add';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import toast from 'react-hot-toast';
+import BrandLogo from '../components/BrandLogo';
 
 export default function Login() {
   const { login } = useAuth();
@@ -47,10 +47,8 @@ export default function Login() {
           <div className="absolute bottom-20 right-20 w-80 h-80 bg-green-500/20 rounded-full blur-3xl" />
         </div>
         <div className="relative z-10 text-center">
-          <div className="w-20 h-20 bg-white/20 rounded-3xl flex items-center justify-center mx-auto mb-8 backdrop-blur-sm">
-            <AddIcon sx={{ fontSize: 40, color: 'white' }} />
-          </div>
-          <h2 className="text-4xl font-black text-white mb-4">ParaPharmacie</h2>
+          <BrandLogo size="lg" light className="mb-8 justify-center" />
+          <h2 className="sr-only">GoldPharma</h2>
           <p className="text-green-100 text-lg mb-8">Votre santé, notre priorité.</p>
           <div className="grid grid-cols-2 gap-4 max-w-sm">
             {['50K+ Clients', '1,200+ Produits', 'Livraison 24h', '100% Sécurisé'].map(s => (
@@ -64,10 +62,7 @@ export default function Login() {
         <div className="w-full max-w-md">
           <div className="mb-8">
             <Link to="/" className="flex items-center gap-2 mb-8 lg:hidden">
-              <div className="w-8 h-8 bg-green-600 rounded-xl flex items-center justify-center">
-                <AddIcon sx={{ fontSize: 16, color: 'white' }} />
-              </div>
-              <span className="font-black text-lg"><span className="text-gray-900">Para</span><span className="text-green-600">Pharmacie</span></span>
+              <BrandLogo size="sm" />
             </Link>
             <h1 className="text-3xl font-black text-gray-900 mb-2">Connexion</h1>
             <p className="text-gray-500">Bienvenue ! Connectez-vous à votre compte.</p>

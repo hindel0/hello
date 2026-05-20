@@ -1,132 +1,233 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import api from '../lib/api';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import StarIcon from '@mui/icons-material/Star';
 import SupportAgentIcon from '@mui/icons-material/SupportAgent';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import BoltIcon from '@mui/icons-material/Bolt';
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import ProductCard from '../components/ProductCard';
 import CategoryCard from '../components/CategoryCard';
-
-const heroSlides = [
-  { tag: 'Nouveauté 2024', title: 'Votre santé,', titleGreen: 'notre priorité', desc: 'Découvrez notre large sélection de produits de pharmacie et parapharmacie.', bg: 'from-green-50 via-white to-emerald-50', emoji: '🏥' },
-  { tag: 'Offre spéciale', title: 'Soins Bioderma', titleGreen: '-20% ce mois', desc: 'Profitez de nos offres sur les meilleures marques de parapharmacie.', bg: 'from-blue-50 via-white to-cyan-50', emoji: '✨' },
-  { tag: 'Livraison express', title: 'Commandez avant', titleGreen: '16h, livré demain', desc: 'Service de livraison express disponible partout au Maroc.', bg: 'from-orange-50 via-white to-yellow-50', emoji: '🚚' },
-];
+import { useProducts } from '../context/ProductContext';
 
 const benefits = [
-  { Icon: LocalShippingIcon, title: 'Livraison rapide', desc: 'Livraison en 24-48h', color: 'text-green-600 bg-green-50' },
-  { Icon: VerifiedUserIcon, title: 'Produits authentiques', desc: '100% garantis', color: 'text-blue-600 bg-blue-50' },
-  { Icon: SupportAgentIcon, title: 'Conseils pharmaciens', desc: '7j/7 disponible', color: 'text-purple-600 bg-purple-50' },
-  { Icon: StarIcon, title: 'Paiement sécurisé', desc: '100% sécurisé', color: 'text-orange-600 bg-orange-50' },
+  { Icon: LocalShippingIcon, title: 'Livraison rapide', desc: '24-48h partout au Maroc' },
+  { Icon: VerifiedUserIcon, title: 'Produits certifies', desc: 'Authenticite garantie' },
+  { Icon: SupportAgentIcon, title: 'Conseil client', desc: 'Support disponible 7j/7' },
+  { Icon: ShieldOutlinedIcon, title: 'Paiement securise', desc: 'Achat protege' },
+];
+
+const promoBanners = [
+  {
+    id: 'welcome-delivery',
+    eyebrow: 'Offre de bienvenue',
+    title: 'LIVRAISON OFFERTE DÈS 200 MAD',
+    description: 'Vos essentiels de parapharmacie livres rapidement, avec une selection experte de soins authentiques.',
+    cta: 'Acheter maintenant',
+    to: '/products',
+    image: 'https://images.unsplash.com/photo-1612817288484-6f916006741a?auto=format&fit=crop&w=1600&q=85',
+    gradient: 'from-white via-white/88 to-[#f5efff]/70',
+    badge: 'Livraison rapide 24-48h',
+  },
+  {
+    id: 'summer-spf',
+    eyebrow: 'Bioderma - La Roche-Posay',
+    title: 'PROMO ÉTÉ : -20% SUR LES ÉCRANS SOLAIRES',
+    description: 'Protections SPF haute tolerance pour le visage et le corps, selectionnees pour les peaux sensibles.',
+    cta: 'En profiter',
+    to: '/products?category=soins-et-beaute&subCategory=protection-solaire',
+    image: 'https://images.unsplash.com/photo-1620916297397-a4a5402a3c6c?auto=format&fit=crop&w=1600&q=85',
+    gradient: 'from-white via-[#fff8e7]/90 to-[#f4edff]/65',
+    badge: '-20% selection solaire',
+  },
+  {
+    id: 'wellness-routine',
+    eyebrow: 'Soins famille',
+    title: 'VOTRE ROUTINE BIEN-ÊTRE',
+    description: 'Des soins adaptes pour toute la famille : visage, cheveux, bebe, hygiene et complements essentiels.',
+    cta: 'Découvrir',
+    to: '/products?category=soins-et-beaute',
+    image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=1600&q=85',
+    gradient: 'from-white via-[#f7f2ff]/90 to-[#fff7df]/70',
+    badge: 'Routine complete',
+  },
 ];
 
 const mockCategories = [
-  { name: 'Médicaments', slug: 'medicaments', count: 245 },
-  { name: 'Parapharmacie', slug: 'parapharmacie', count: 189 },
-  { name: 'Soins & Beauté', slug: 'soins-beaute', count: 134 },
-  { name: 'Bébé & Maman', slug: 'bebe-maman', count: 98 },
-  { name: 'Vitamines', slug: 'vitamines', count: 76 },
-  { name: 'Hygiène & Santé', slug: 'hygiene', count: 112 },
+  { name: 'Soins & Beaute', slug: 'soins-et-beaute', count: 10 },
+  { name: 'Bebe & Maman', slug: 'bebe-et-maman', count: 8 },
+  { name: 'Sante', slug: 'sante', count: 8 },
+  { name: 'Hygiene', slug: 'hygiene', count: 8 },
+  { name: 'Homme', slug: 'homme', count: 8 },
 ];
 
-const mockProducts = [
-  { _id: '1', name: 'Doliprane 1000mg', brand: 'Sanofi', price: 45, originalPrice: 55, category: 'Médicaments', rating: 4.8, numReviews: 320, stock: 50 },
-  { _id: '2', name: 'Bioderma Sensibio', brand: 'Bioderma', price: 89, category: 'Parapharmacie', rating: 4.9, numReviews: 156, stock: 30, isNew: true },
-  { _id: '3', name: 'Nuxe Huile Prodigieuse', brand: 'Nuxe', price: 199, originalPrice: 240, category: 'Soins & Beauté', rating: 4.7, numReviews: 89, stock: 20 },
-  { _id: '4', name: 'Avène Eau Thermale', brand: 'Avène', price: 75, category: 'Parapharmacie', rating: 4.6, numReviews: 201, stock: 0 },
-  { _id: '5', name: 'Vitamine C 1000mg', brand: 'Bion', price: 120, originalPrice: 145, category: 'Vitamines', rating: 4.5, numReviews: 64, stock: 100, isNew: true },
-  { _id: '6', name: 'Mustela Bébé Crème', brand: 'Mustela', price: 95, category: 'Bébé & Maman', rating: 4.9, numReviews: 178, stock: 45 },
-  { _id: '7', name: 'La Roche Cicaplast', brand: 'La Roche-Posay', price: 135, originalPrice: 160, category: 'Soins & Beauté', rating: 4.7, numReviews: 95, stock: 25 },
-  { _id: '8', name: 'Omega 3 Forte', brand: 'Sante', price: 160, category: 'Vitamines', rating: 4.4, numReviews: 43, stock: 60, isNew: true },
+const productSections = [
+  {
+    eyebrow: 'Beaute & routine',
+    title: 'Soins & Beaute',
+    category: 'soins-et-beaute',
+    description: 'Nettoyants, solaires, soins visage et routines cheveux avec des marques expertes.',
+  },
+  {
+    eyebrow: 'Famille',
+    title: 'Bebe & Maman',
+    category: 'bebe-et-maman',
+    description: 'Soins doux, toilette bebe, maternite et essentiels du quotidien.',
+  },
+  {
+    eyebrow: 'Bien-etre',
+    title: 'Sante',
+    category: 'sante',
+    description: 'Vitamines, premiers soins, immunite et materiel medical pour la maison.',
+  },
+  {
+    eyebrow: 'Quotidien',
+    title: 'Hygiene',
+    category: 'hygiene',
+    description: 'Hygiene corporelle, bucco-dentaire et protection pour toute la famille.',
+  },
+  {
+    eyebrow: 'Selection homme',
+    title: 'Homme',
+    category: 'homme',
+    description: 'Rasage, barbe, anti-age et soins capillaires adaptes aux routines homme.',
+  },
 ];
+
+function PromoCarousel() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const goToSlide = (index) => setCurrentSlide(index);
+  const goToPrevious = () => setCurrentSlide((current) => (current === 0 ? promoBanners.length - 1 : current - 1));
+  const goToNext = () => setCurrentSlide((current) => (current + 1) % promoBanners.length);
+
+  useEffect(() => {
+    if (isPaused) return undefined;
+
+    const autoplay = window.setInterval(goToNext, 4500);
+    return () => window.clearInterval(autoplay);
+  }, [isPaused]);
+
+  return (
+    <section
+      className="relative overflow-hidden bg-gradient-to-br from-white via-[#faf7ff] to-[#f6f2ea]"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d6b24c]/70 to-transparent" />
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="relative overflow-hidden rounded-[2rem] border border-[#e8ddf8] bg-white shadow-2xl shadow-[#5b3f8c]/10">
+          <div
+            className="flex transition-transform duration-700 ease-out"
+            style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+          >
+            {promoBanners.map((banner) => (
+              <article key={banner.id} className={`relative min-w-full bg-gradient-to-r ${banner.gradient}`}>
+                <div className="grid min-h-[500px] grid-cols-1 items-center gap-8 px-6 py-10 sm:px-10 lg:grid-cols-[0.95fr,1.05fr] lg:px-14 lg:py-12">
+                  <div className="relative z-10 max-w-2xl">
+                    <span className="mb-5 inline-flex w-fit items-center rounded-full border border-[#d6b24c]/40 bg-white/80 px-4 py-2 text-xs font-black uppercase text-[#8a6b00] shadow-sm">
+                      {banner.eyebrow}
+                    </span>
+                    <h1 className="text-3xl font-black leading-tight text-[#2b2340] sm:text-5xl lg:text-6xl">
+                      {banner.title}
+                    </h1>
+                    <p className="mt-5 max-w-xl text-sm leading-7 text-gray-600 sm:text-base">
+                      {banner.description}
+                    </p>
+                    <div className="mt-8 flex flex-wrap items-center gap-3">
+                      <Link
+                        to={banner.to}
+                        className="inline-flex items-center gap-2 rounded-2xl bg-[#d6b24c] px-5 py-3 text-sm font-black text-gray-950 shadow-lg shadow-[#d6b24c]/25 transition-all hover:-translate-y-0.5 hover:bg-[#e7c35c] sm:px-6 sm:py-3.5"
+                      >
+                        {banner.cta}
+                        <ArrowForwardIcon sx={{ fontSize: 16 }} />
+                      </Link>
+                      <span className="rounded-2xl border border-[#e6d7ff] bg-white/75 px-4 py-3 text-sm font-bold text-[#6b4e98]">
+                        {banner.badge}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="relative h-[280px] overflow-hidden rounded-[1.75rem] border border-white bg-[#f5f1fb] shadow-2xl shadow-[#6b4e98]/14 sm:h-[360px] lg:h-[420px]">
+                    <img
+                      src={banner.image}
+                      alt={banner.title}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#2b2340]/18 via-transparent to-white/10" />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={goToPrevious}
+            aria-label="Banniere precedente"
+            className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#e6d7ff] bg-white/85 text-[#6b4e98] shadow-lg shadow-[#6b4e98]/10 backdrop-blur transition-all hover:bg-[#d6b24c] hover:text-gray-950 sm:left-5"
+          >
+            <ChevronLeftIcon sx={{ fontSize: 26 }} />
+          </button>
+          <button
+            type="button"
+            onClick={goToNext}
+            aria-label="Banniere suivante"
+            className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#e6d7ff] bg-white/85 text-[#6b4e98] shadow-lg shadow-[#6b4e98]/10 backdrop-blur transition-all hover:bg-[#d6b24c] hover:text-gray-950 sm:right-5"
+          >
+            <ChevronRightIcon sx={{ fontSize: 26 }} />
+          </button>
+
+          <div className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#e6d7ff] bg-white/85 px-3 py-2 shadow-lg shadow-[#6b4e98]/10 backdrop-blur">
+            {promoBanners.map((banner, index) => (
+              <button
+                key={banner.id}
+                type="button"
+                aria-label={`Afficher la banniere ${index + 1}`}
+                onClick={() => goToSlide(index)}
+                className={`h-2.5 rounded-full transition-all ${currentSlide === index ? 'w-8 bg-[#d6b24c]' : 'w-2.5 bg-[#cdbde8] hover:bg-[#6b4e98]'}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   const navigate = useNavigate();
-  const [slide, setSlide] = useState(0);
-  const [products, setProducts] = useState(mockProducts);
+  const { products } = useProducts();
 
-  useEffect(() => {
-    const timer = setInterval(() => setSlide(s => (s + 1) % heroSlides.length), 4500);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    api.get('/products?limit=8').then(({ data }) => {
-      if (data?.products?.length) setProducts(data.products);
-    }).catch(() => {});
-  }, []);
-
-  const cur = heroSlides[slide];
+  const organizedProductSections = useMemo(() => (
+    productSections
+      .map((section) => ({
+        ...section,
+        products: products
+          .filter((product) => product.category === section.category)
+          .filter((product) => product.image || product.images?.length)
+          .slice(0, 4),
+      }))
+      .filter((section) => section.products.length > 0)
+  ), [products]);
 
   return (
     <div className="min-h-screen">
-      {/* Hero */}
-      <section className={`relative bg-gradient-to-br ${cur.bg} transition-all duration-700`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-100 text-green-700 text-xs font-semibold rounded-full mb-5">
-                <BoltIcon sx={{ fontSize: 14 }} /> {cur.tag}
-              </span>
-              <h1 className="text-5xl lg:text-6xl font-black text-gray-900 leading-tight mb-2">{cur.title}</h1>
-              <h1 className="text-5xl lg:text-6xl font-black text-green-600 leading-tight mb-6">{cur.titleGreen}</h1>
-              <p className="text-gray-600 text-lg leading-relaxed mb-8 max-w-lg">{cur.desc}</p>
-              <div className="flex flex-wrap gap-4">
-                <Link to="/products" className="inline-flex items-center gap-2 px-6 py-3.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-2xl transition-all shadow-lg shadow-green-200 hover:-translate-y-0.5">
-                  Acheter maintenant <ArrowForwardIcon sx={{ fontSize: 16 }} />
-                </Link>
-                <Link to="/products" className="inline-flex items-center gap-2 px-6 py-3.5 bg-white border border-gray-200 text-gray-700 font-semibold rounded-2xl hover:border-green-300 hover:text-green-700 transition-all shadow-sm">
-                  Découvrir
-                </Link>
-              </div>
-              <div className="flex items-center gap-2 mt-10">
-                {heroSlides.map((_, i) => (
-                  <button key={i} onClick={() => setSlide(i)}
-                    className={`rounded-full transition-all ${i === slide ? 'w-8 h-2.5 bg-green-600' : 'w-2.5 h-2.5 bg-gray-300'}`} />
-                ))}
-              </div>
-            </div>
-            <div className="relative flex justify-center">
-              <div className="w-full max-w-md aspect-square rounded-3xl bg-gradient-to-br from-green-100 to-green-50 flex items-center justify-center text-[150px] shadow-2xl shadow-green-100">
-                {cur.emoji}
-              </div>
-              <div className="absolute -top-4 -left-4 bg-white rounded-2xl shadow-lg p-3 flex items-center gap-2">
-                <div className="w-8 h-8 bg-yellow-100 rounded-xl flex items-center justify-center">⭐</div>
-                <div><p className="text-xs font-bold text-gray-900">4.9/5</p><p className="text-[10px] text-gray-500">+3,682 avis</p></div>
-              </div>
-              <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl shadow-lg p-3">
-                <p className="text-xs font-bold text-gray-900">🚚 Livraison gratuite</p>
-                <p className="text-[10px] text-gray-500">Dès 200 MAD</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <button onClick={() => setSlide(s => (s - 1 + heroSlides.length) % heroSlides.length)}
-          className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 rounded-xl shadow-lg flex items-center justify-center hover:bg-white transition-colors">
-          <ChevronLeftIcon sx={{ fontSize: 20 }} />
-        </button>
-        <button onClick={() => setSlide(s => (s + 1) % heroSlides.length)}
-          className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 rounded-xl shadow-lg flex items-center justify-center hover:bg-white transition-colors">
-          <ChevronRightIcon sx={{ fontSize: 20 }} />
-        </button>
-      </section>
+      <PromoCarousel />
 
-      {/* Benefits */}
-      <section className="border-y border-gray-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {benefits.map(({ Icon, title, desc, color }) => (
+      <section className="border-y border-[#eadfbd] bg-[#fffdfa]/80">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {benefits.map(({ Icon, title, desc }) => (
               <div key={title} className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center shrink-0`}>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-950 text-[#d6b24c] ring-1 ring-[#d6b24c]/25">
                   <Icon sx={{ fontSize: 20 }} />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-gray-900">{title}</p>
+                  <p className="text-sm font-semibold text-gray-950">{title}</p>
                   <p className="text-xs text-gray-500">{desc}</p>
                 </div>
               </div>
@@ -135,80 +236,97 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Categories */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-end justify-between mb-8">
+      <section className="px-4 py-18 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-8 flex items-end justify-between gap-4">
             <div>
-              <p className="text-green-600 text-sm font-semibold uppercase tracking-wider mb-1">Explorer</p>
-              <h2 className="text-3xl font-black text-gray-900">Catégories populaires</h2>
+              <p className="mb-2 text-sm font-bold uppercase tracking-[0.22em] text-[#9a7400]">Explorer</p>
+              <h2 className="text-3xl font-black text-gray-950">Categories populaires</h2>
+              <div className="mt-4 h-px w-24 gold-rule" />
             </div>
-            <Link to="/products" className="text-sm font-semibold text-green-600 hover:text-green-700 flex items-center gap-1">
+            <Link to="/products" className="flex items-center gap-1 text-sm font-semibold text-green-800 hover:text-gray-950">
               Voir toutes <ArrowForwardIcon sx={{ fontSize: 16 }} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {mockCategories.map(cat => (
-              <CategoryCard key={cat.slug} category={cat} onClick={() => navigate(`/products?category=${cat.slug}`)} />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {mockCategories.map((category) => (
+              <CategoryCard key={category.slug} category={category} onClick={() => navigate(`/products?category=${category.slug}`)} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* Best Sellers */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gray-50/50">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-end justify-between mb-8">
+      <section className="bg-[#fffdfa]/75 px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-14">
+          <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-green-600 text-sm font-semibold uppercase tracking-wider mb-1">Tendances</p>
-              <h2 className="text-3xl font-black text-gray-900">Meilleures ventes</h2>
+              <p className="mb-2 text-sm font-bold uppercase tracking-[0.22em] text-[#9a7400]">Selection</p>
+              <h2 className="text-3xl font-black text-gray-950">Produits par categorie</h2>
+              <div className="mt-4 h-px w-24 gold-rule" />
             </div>
-            <Link to="/products" className="text-sm font-semibold text-green-600 hover:text-green-700 flex items-center gap-1">
+            <Link to="/products" className="flex items-center gap-1 text-sm font-semibold text-green-800 hover:text-gray-950">
               Voir tout <ArrowForwardIcon sx={{ fontSize: 16 }} />
             </Link>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-            {products.map(p => <ProductCard key={p._id} product={p} />)}
-          </div>
-        </div>
-      </section>
 
-      {/* Promo Banner */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="relative bg-gradient-to-r from-green-600 to-green-500 rounded-3xl overflow-hidden p-8 md:p-12">
-            <div className="relative z-10 max-w-lg">
-              <h2 className="text-3xl md:text-4xl font-black text-white mb-3">Livraison rapide partout au Maroc</h2>
-              <p className="text-green-100 text-base mb-6">Commandez aujourd'hui, recevez demain !</p>
-              <Link to="/products" className="inline-flex items-center gap-2 px-6 py-3 bg-white text-green-700 font-bold rounded-2xl hover:bg-green-50 transition-colors">
-                En savoir plus <ArrowForwardIcon sx={{ fontSize: 16 }} />
-              </Link>
-            </div>
-            <div className="absolute right-8 bottom-0 text-[120px] opacity-20 select-none">🛵</div>
-            <div className="absolute top-6 right-6 w-40 h-40 bg-white/10 rounded-full blur-2xl" />
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto text-center">
-          <h2 className="text-3xl font-black text-gray-900 mb-3">Ils nous font confiance</h2>
-          <p className="text-gray-500 mb-12">Plus de 50 000 clients satisfaits au Maroc</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { stars: 5, text: 'Service impeccable, produits authentiques livrés rapidement !', name: 'Sara B.', loc: 'Casablanca' },
-              { stars: 5, text: 'Meilleure pharmacie en ligne au Maroc. Prix compétitifs.', name: 'Ahmed K.', loc: 'Rabat' },
-              { stars: 5, text: 'Très satisfaite de mes commandes. Je recommande !', name: 'Fatima Z.', loc: 'Marrakech' },
-            ].map((r, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-card p-6 text-left">
-                <div className="flex gap-1 mb-3">
-                  {[...Array(r.stars)].map((_, j) => <StarIcon key={j} sx={{ fontSize: 16 }} className="text-yellow-400" />)}
+          {organizedProductSections.map((section) => (
+            <div key={section.category}>
+              <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="mb-2 text-xs font-black uppercase tracking-[0.22em] text-[#9a7400]">{section.eyebrow}</p>
+                  <h3 className="text-2xl font-black text-gray-950">{section.title}</h3>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-500">{section.description}</p>
                 </div>
-                <p className="text-gray-700 text-sm leading-relaxed mb-4">"{r.text}"</p>
+                <Link
+                  to={`/products?category=${section.category}`}
+                  className="inline-flex items-center gap-1 text-sm font-bold text-green-800 hover:text-gray-950"
+                >
+                  Voir la categorie <ArrowForwardIcon sx={{ fontSize: 16 }} />
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+                {section.products.map((product) => <ProductCard key={product._id} product={product} />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-[2rem] luxury-surface luxury-border p-8 shadow-2xl shadow-gray-950/15 md:p-12">
+          <div className="max-w-2xl">
+            <p className="mb-3 text-sm font-bold uppercase tracking-[0.24em] text-[#d6b24c]">Service premium</p>
+            <h2 className="text-3xl font-black text-white md:text-4xl">Des essentiels sante livres avec soin.</h2>
+            <p className="mt-4 max-w-xl text-green-50">Commandez vos produits favoris et profitez d'une experience simple, fiable et elegante.</p>
+            <Link to="/products" className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-[#d6b24c] px-6 py-3 font-bold text-gray-950 transition-colors hover:bg-[#e8c962]">
+              Commencer <ArrowForwardIcon sx={{ fontSize: 16 }} />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 py-20 text-center sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <h2 className="text-3xl font-black text-gray-950">Ils nous font confiance</h2>
+          <p className="mt-3 text-gray-500">Plus de 50 000 clients satisfaits au Maroc</p>
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[
+              { text: 'Service impeccable, produits authentiques livres rapidement.', name: 'Sara B.', loc: 'Casablanca' },
+              { text: 'Une boutique claire, elegante et des prix competitifs.', name: 'Ahmed K.', loc: 'Rabat' },
+              { text: 'Tres satisfaite de mes commandes. Je recommande.', name: 'Fatima Z.', loc: 'Marrakech' },
+            ].map((review) => (
+              <div key={review.name} className="premium-panel rounded-2xl p-6 text-left">
+                <div className="mb-3 flex gap-1">
+                  {[...Array(5)].map((_, index) => <StarIcon key={index} sx={{ fontSize: 16 }} className="text-[#d6b24c]" />)}
+                </div>
+                <p className="mb-4 text-sm leading-relaxed text-gray-700">"{review.text}"</p>
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-green-100 rounded-full flex items-center justify-center text-green-700 font-bold text-sm">{r.name[0]}</div>
-                  <div><p className="text-sm font-semibold text-gray-900">{r.name}</p><p className="text-xs text-gray-400">{r.loc}</p></div>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-950 text-sm font-bold text-white">{review.name[0]}</div>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-950">{review.name}</p>
+                    <p className="text-xs text-gray-400">{review.loc}</p>
+                  </div>
                 </div>
               </div>
             ))}

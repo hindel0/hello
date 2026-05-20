@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function Loader({ fullscreen = false, size = 'md' }) {
   const sizes = { sm: 'w-5 h-5', md: 'w-10 h-10', lg: 'w-16 h-16' };
 

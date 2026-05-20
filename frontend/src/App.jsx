@@ -3,6 +3,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { ProductProvider } from './context/ProductContext';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -48,15 +49,16 @@ export default function App() {
       <AuthProvider>
         <CartProvider>
           <WishlistProvider>
-            <Toaster
-              position="top-right"
-              toastOptions={{
-                style: { borderRadius: '14px', background: '#111827', color: '#fff', fontSize: '14px', fontWeight: 500 },
-                success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } },
-                error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
-              }}
-            />
-            <Routes>
+            <ProductProvider>
+              <Toaster
+                position="top-right"
+                toastOptions={{
+                  style: { borderRadius: '14px', background: '#111827', color: '#fff', fontSize: '14px', fontWeight: 500 },
+                  success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } },
+                  error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } },
+                }}
+              />
+              <Routes>
               {/* Auth pages — no navbar/footer */}
               <Route path="/login" element={<AuthLayout><Login /></AuthLayout>} />
               <Route path="/register" element={<AuthLayout><Register /></AuthLayout>} />
@@ -90,7 +92,8 @@ export default function App() {
               } />
               {/* 404 catch-all */}
               <Route path="*" element={<Layout><NotFound /></Layout>} />
-            </Routes>
+              </Routes>
+            </ProductProvider>
           </WishlistProvider>
         </CartProvider>
       </AuthProvider>

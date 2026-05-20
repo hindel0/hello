@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import MailIcon from '@mui/icons-material/Mail';
@@ -6,9 +6,9 @@ import LockIcon from '@mui/icons-material/Lock';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import PersonIcon from '@mui/icons-material/Person';
-import AddIcon from '@mui/icons-material/Add';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import toast from 'react-hot-toast';
+import BrandLogo from '../components/BrandLogo';
 
 export default function Register() {
   const { register } = useAuth();
@@ -54,9 +54,7 @@ export default function Register() {
           <div className="absolute bottom-20 right-20 w-80 h-80 bg-green-500/20 rounded-full blur-3xl" />
         </div>
         <div className="relative z-10 text-center">
-          <div className="w-20 h-20 bg-white/20 rounded-3xl flex items-center justify-center mx-auto mb-8 backdrop-blur-sm">
-            <AddIcon sx={{ fontSize: 40, color: 'white' }} />
-          </div>
+          <BrandLogo size="lg" light className="mb-8 justify-center" />
           <h2 className="text-4xl font-black text-white mb-4">Rejoignez-nous</h2>
           <p className="text-green-100 text-lg mb-8">Créez votre compte et profitez de tous les avantages.</p>
           <div className="space-y-3 text-left max-w-xs">
@@ -74,10 +72,7 @@ export default function Register() {
       <div className="flex-1 flex items-center justify-center p-6 bg-white overflow-y-auto">
         <div className="w-full max-w-md py-8">
           <Link to="/" className="flex items-center gap-2 mb-8 lg:hidden">
-            <div className="w-8 h-8 bg-green-600 rounded-xl flex items-center justify-center">
-              <AddIcon sx={{ fontSize: 16, color: 'white' }} />
-            </div>
-            <span className="font-black text-lg"><span className="text-gray-900">Para</span><span className="text-green-600">Pharmacie</span></span>
+            <BrandLogo size="sm" />
           </Link>
           <div className="mb-8">
             <h1 className="text-3xl font-black text-gray-900 mb-2">Créer un compte</h1>

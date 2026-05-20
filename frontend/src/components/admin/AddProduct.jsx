@@ -39,7 +39,6 @@ const PRODUCT_FORM_KEYS = [
   'categories',
   'subCategories',
   'brand',
-  'image',
   'stock',
   'rating',
   'numReviews',
@@ -213,7 +212,6 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
 
     PRODUCT_FORM_KEYS.forEach((key) => {
       const value = product[key];
-      if (key === 'images') return;
       if (Array.isArray(value)) {
         value.forEach((item) => formData.append(key, item));
       } else if (value !== null && value !== undefined) {
@@ -222,7 +220,11 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
     });
 
     product.images.forEach((url) => formData.append('images', url));
-    if (mainImageFile) formData.append('image', mainImageFile);
+    if (mainImageFile) {
+      formData.append('image', mainImageFile);
+    } else if (product.image) {
+      formData.append('image', product.image);
+    }
     galleryFiles.forEach((file) => formData.append('images', file));
 
     return formData;
@@ -233,6 +235,10 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
 
     if (!selectedCategory) {
       toast.error('Selectionnez une categorie');
+      return;
+    }
+    if (!selectedSubCategory) {
+      toast.error('Selectionnez une sous-categorie');
       return;
     }
 
@@ -293,7 +299,7 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
             <form id="product-form" onSubmit={handleSubmit} className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
               <div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Nom du produit *</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Titre / Nom du produit *</label>
                   <input type="text" name="name" value={product.name} onChange={handleChange} required placeholder="Ex: Bioderma Sensibio H2O" className={inputClass} />
                 </div>
               </div>
@@ -305,21 +311,21 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-gray-700">Parent *</label>
+                    <label className="mb-1.5 block text-xs font-semibold text-gray-700">Categorie *</label>
                     <select value={selectedCategory} onChange={handleCategoryChange} required className={inputClass}>
                       <option value="">Categorie</option>
                       {categories.map((category) => <option key={category._id} value={category._id}>{category.name}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-gray-700">Enfant</label>
-                    <select value={selectedSubCategory} onChange={handleSubCategoryChange} className={inputClass} disabled={!selectedCategory}>
+                    <label className="mb-1.5 block text-xs font-semibold text-gray-700">Sous-categorie *</label>
+                    <select value={selectedSubCategory} onChange={handleSubCategoryChange} required className={inputClass} disabled={!selectedCategory}>
                       <option value="">{selectedCategory ? 'Sous-categorie' : 'Choisir le parent'}</option>
                       {availableSubCategories.map((subCategory) => <option key={subCategory._id} value={subCategory._id}>{subCategory.name}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-gray-700">Grandchild</label>
+                    <label className="mb-1.5 block text-xs font-semibold text-gray-700">Marque</label>
                     <select name="brand" value={product.brand} onChange={handleChange} className={inputClass} disabled={!selectedCategory}>
                       <option value="">{selectedCategory ? 'Marque liee' : 'Choisir le parent'}</option>
                       {availableBrands.map((brand) => <option key={brand._id} value={brand._id}>{brand.name}</option>)}

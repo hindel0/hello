@@ -12,7 +12,6 @@ import TrendingDownIcon from '@mui/icons-material/TrendingDown';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
-import AddIcon from '@mui/icons-material/Add';
 import SettingsIcon from '@mui/icons-material/Settings';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import CategoryIcon from '@mui/icons-material/Category';
@@ -25,6 +24,7 @@ import {
 } from 'recharts';
 import AddProduct from '../../components/admin/AddProduct';
 import TaxonomyManager from '../../components/admin/TaxonomyManager';
+import BrandLogo from '../../components/BrandLogo';
 
 
 const salesData = [
@@ -153,9 +153,9 @@ export default function AdminDashboard() {
             type="button"
             onClick={() => setSidebarCollapsed(collapsed => !collapsed)}
             aria-label={sidebarCollapsed ? 'Agrandir le menu' : 'Réduire le menu'}
-            className="w-8 h-8 bg-green-600 rounded-xl flex items-center justify-center shrink-0 hover:bg-green-500 transition-colors"
+            className="shrink-0 rounded-xl transition-transform hover:scale-105"
           >
-            <AddIcon sx={{ fontSize: 16, color: 'white' }} />
+            <BrandLogo compact size="sm" />
           </button>
           {!sidebarCollapsed && (
             <span className="font-black text-white text-sm">

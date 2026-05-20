@@ -1,5 +1,7 @@
 const Product = require('../models/Product');
 const Category = require('../models/Category');
+const SubCategory = require('../models/SubCategory');
+const Brand = require('../models/Brand');
 const mongoose = require('mongoose');
 const { uploadedFieldUrls } = require('../middleware/upload');
 
@@ -20,13 +22,57 @@ const toArray = (value) => {
   return [];
 };
 
+const isBlank = (value) => value === undefined || value === null || value === '';
+
+const toNumber = (value, fallback = undefined) => {
+  if (isBlank(value)) return fallback;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+};
+
+const toBoolean = (value, fallback = undefined) => {
+  if (value === true || value === 'true') return true;
+  if (value === false || value === 'false') return false;
+  return fallback;
+};
+
+const assertValidObjectIds = (ids, label) => {
+  const invalid = ids.find((id) => !mongoose.Types.ObjectId.isValid(id));
+  if (invalid) {
+    const err = new Error(`${label} invalide`);
+    err.status = 400;
+    throw err;
+  }
+};
+
+const resolveCategoryFilter = async (category) => {
+  if (!category) return null;
+  if (mongoose.Types.ObjectId.isValid(category)) return { categories: category };
+
+  const categoryDoc = await Category.findOne({ slug: category }).select('_id name');
+  if (categoryDoc) return { categories: categoryDoc._id };
+
+  return { category: { $regex: category, $options: 'i' } };
+};
+
+const resolveSubCategoryFilter = async (subCategory) => {
+  if (!subCategory) return null;
+  if (mongoose.Types.ObjectId.isValid(subCategory)) return { subCategories: subCategory };
+
+  const subCategoryDoc = await SubCategory.findOne({ slug: subCategory }).select('_id');
+  if (subCategoryDoc) return { subCategories: subCategoryDoc._id };
+
+  return null;
+};
+
 const buildProductPayload = async (body, files = null) => {
   const payload = { ...body };
 
   if (body.categories !== undefined) {
     payload.categories = toArray(body.categories);
+    assertValidObjectIds(payload.categories, 'Categorie');
     const firstCategoryId = payload.categories[0];
-    if (firstCategoryId && mongoose.Types.ObjectId.isValid(firstCategoryId)) {
+    if (firstCategoryId) {
       const firstCategory = await Category.findById(firstCategoryId).select('name');
       payload.category = firstCategory?.name || payload.category || '';
     }
@@ -34,10 +80,30 @@ const buildProductPayload = async (body, files = null) => {
 
   if (body.subCategories !== undefined) {
     payload.subCategories = toArray(body.subCategories);
+    assertValidObjectIds(payload.subCategories, 'Sous-categorie');
   }
 
   if (body.brand !== undefined) {
     payload.brand = body.brand || null;
+    if (payload.brand) assertValidObjectIds([payload.brand], 'Marque');
+  }
+
+  ['price', 'originalPrice', 'stock', 'rating', 'numReviews'].forEach((field) => {
+    if (body[field] !== undefined) {
+      payload[field] = field === 'originalPrice' && isBlank(body[field])
+        ? null
+        : toNumber(body[field], field === 'originalPrice' ? null : undefined);
+    }
+  });
+
+  ['isNew', 'isFeatured', 'isActive'].forEach((field) => {
+    if (body[field] !== undefined) {
+      payload[field] = toBoolean(body[field], body[field]);
+    }
+  });
+
+  if (body.tags !== undefined) {
+    payload.tags = toArray(body.tags);
   }
 
   const mainImage = files?.image?.[0];
@@ -54,6 +120,64 @@ const buildProductPayload = async (body, files = null) => {
   }
 
   return payload;
+};
+
+const validateProductRelations = async (payload, requireRelations = false) => {
+  const categories = toArray(payload.categories);
+  const subCategories = toArray(payload.subCategories);
+  const brand = payload.brand || null;
+
+  if (requireRelations && categories.length === 0) {
+    const err = new Error('Categorie requise');
+    err.status = 400;
+    throw err;
+  }
+
+  if (requireRelations && subCategories.length === 0) {
+    const err = new Error('Sous-categorie requise');
+    err.status = 400;
+    throw err;
+  }
+
+  if (categories.length > 0) {
+    const categoryCount = await Category.countDocuments({ _id: { $in: categories } });
+    if (categoryCount !== categories.length) {
+      const err = new Error('Categorie non trouvee');
+      err.status = 404;
+      throw err;
+    }
+  }
+
+  if (categories.length > 0 && subCategories.length > 0) {
+    const subCategoryDocs = await SubCategory.find({ _id: { $in: subCategories } }).select('category');
+    const categorySet = new Set(categories.map((category) => category.toString()));
+    const allBelongToSelectedCategory = subCategoryDocs.length === subCategories.length &&
+      subCategoryDocs.every((subCategory) => categorySet.has(subCategory.category.toString()));
+
+    if (!allBelongToSelectedCategory) {
+      const err = new Error('La sous-categorie doit appartenir a la categorie selectionnee');
+      err.status = 400;
+      throw err;
+    }
+  }
+
+  if (brand) {
+    const brandFilter = { _id: brand };
+    if (categories.length > 0) brandFilter.$or = [{ category: null }, { category: { $in: categories } }];
+    if (subCategories.length > 0) {
+      brandFilter.$and = [
+        ...(brandFilter.$and || []),
+        { $or: [{ subCategory: null }, { subCategory: { $in: subCategories } }] },
+      ];
+    }
+
+    const brandExists = await Brand.exists(brandFilter);
+    if (!brandExists) {
+      const err = new Error('Marque non trouvee pour cette categorie');
+      err.status = 404;
+      throw err;
+    }
+  }
 };
 
 
@@ -75,14 +199,14 @@ const getAllProduct = async (req, res) => {
       { name: { $regex: search, $options: 'i' } },
       { description: { $regex: search, $options: 'i' } },
     ];
-    if (category) {
-      filter[mongoose.Types.ObjectId.isValid(category) ? 'categories' : 'category'] =
-        mongoose.Types.ObjectId.isValid(category)
-          ? category
-          : { $regex: category, $options: 'i' };
-    }
+    const categoryFilter = await resolveCategoryFilter(category);
+    if (categoryFilter) Object.assign(filter, categoryFilter);
+
     if (brand && mongoose.Types.ObjectId.isValid(brand)) filter.brand = brand;
-    if (subCategory && mongoose.Types.ObjectId.isValid(subCategory)) filter.subCategories = subCategory;
+
+    const subCategoryFilter = await resolveSubCategoryFilter(subCategory);
+    if (subCategoryFilter) Object.assign(filter, subCategoryFilter);
+
     if (minPrice || maxPrice) {
       filter.price = {};
       if (minPrice) filter.price.$gte = Number(minPrice);
@@ -132,24 +256,28 @@ const getProductById = async (req, res) => {
 // POST /api/products — admin only
 const createProduct = async (req, res) => {
   try {
-    const product = await Product.create(await buildProductPayload(req.body, req.files));
+    const payload = await buildProductPayload(req.body, req.files);
+    await validateProductRelations(payload, true);
+    const product = await Product.create(payload);
     await product.populate(productPopulate);
     res.status(201).json({ product });
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    res.status(err.status || 400).json({ message: err.message });
   }
 };
 
 // PUT /api/products/:id — admin only
 const updateProduct = async (req, res) => {
   try {
-    const product = await Product.findByIdAndUpdate(req.params.id, await buildProductPayload(req.body, req.files), {
+    const payload = await buildProductPayload(req.body, req.files);
+    await validateProductRelations(payload, false);
+    const product = await Product.findByIdAndUpdate(req.params.id, payload, {
       new: true, runValidators: true,
     }).populate(productPopulate);
     if (!product) return res.status(404).json({ message: 'Produit non trouvé' });
     res.json({ product });
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    res.status(err.status || 400).json({ message: err.message });
   }
 };
 

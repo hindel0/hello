@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+/* eslint-disable react-refresh/only-export-components, react-hooks/set-state-in-effect */
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../lib/api';
 
 const AuthContext = createContext();
@@ -12,7 +13,7 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser]     = useState(null);
   const [token, setToken]   = useState(() => localStorage.getItem('token'));
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')));
 
   // ── Internal logout (no navigation — let ProtectedRoute/interceptor handle it) ──
   const logout = useCallback(() => {
@@ -36,9 +37,7 @@ export const AuthProvider = ({ children }) => {
   // ── Bootstrap: verify token on mount / token change ───────────────────────
   useEffect(() => {
     if (token) {
-      fetchMe();
-    } else {
-      setLoading(false);
+      void fetchMe();
     }
   }, [token, fetchMe]);
 

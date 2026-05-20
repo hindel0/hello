@@ -1,154 +1,319 @@
-import React, { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import api from '../lib/api';
 import SearchIcon from '@mui/icons-material/Search';
 import TuneIcon from '@mui/icons-material/Tune';
 import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import ProductCard from '../components/ProductCard';
-import Loader from '../components/Loader';
+import { useProducts } from '../context/ProductContext';
 
-const mockProducts = [
-  { _id: '1', name: 'Doliprane 1000mg', brand: 'Sanofi', price: 45, originalPrice: 55, category: 'Médicaments', rating: 4.8, numReviews: 320, stock: 50 },
-  { _id: '2', name: 'Bioderma Sensibio', brand: 'Bioderma', price: 89, category: 'Parapharmacie', rating: 4.9, numReviews: 156, stock: 30, isNew: true },
-  { _id: '3', name: 'Nuxe Huile Prodigieuse', brand: 'Nuxe', price: 199, originalPrice: 240, category: 'Soins & Beauté', rating: 4.7, numReviews: 89, stock: 20 },
-  { _id: '4', name: 'Avène Eau Thermale', brand: 'Avène', price: 75, category: 'Parapharmacie', rating: 4.6, numReviews: 201, stock: 0 },
-  { _id: '5', name: 'Vitamine C 1000mg', brand: 'Bion', price: 120, originalPrice: 145, category: 'Vitamines', rating: 4.5, numReviews: 64, stock: 100, isNew: true },
-  { _id: '6', name: 'Mustela Bébé Crème', brand: 'Mustela', price: 95, category: 'Bébé & Maman', rating: 4.9, numReviews: 178, stock: 45 },
-  { _id: '7', name: 'La Roche Cicaplast', brand: 'La Roche-Posay', price: 135, originalPrice: 160, category: 'Soins & Beauté', rating: 4.7, numReviews: 95, stock: 25 },
-  { _id: '8', name: 'Omega 3 Forte', brand: 'Sante', price: 160, category: 'Vitamines', rating: 4.4, numReviews: 43, stock: 60, isNew: true },
-  { _id: '9', name: 'Bepanthen Crème', brand: 'Bayer', price: 55, originalPrice: 70, category: 'Soins & Beauté', rating: 4.8, numReviews: 214, stock: 80 },
-  { _id: '10', name: 'Magnesium B6', brand: 'Sanofi', price: 85, category: 'Vitamines', rating: 4.3, numReviews: 78, stock: 120 },
-  { _id: '11', name: 'Cetaphil Lotion', brand: 'Cetaphil', price: 145, category: 'Soins & Beauté', rating: 4.7, numReviews: 132, stock: 35 },
-  { _id: '12', name: 'Physiomer Spray', brand: 'Omega', price: 65, category: 'Médicaments', rating: 4.5, numReviews: 287, stock: 90 },
+const categories = [
+  { label: 'Soins & Beaute', slug: 'soins-et-beaute' },
+  { label: 'Bebe & Maman', slug: 'bebe-et-maman' },
+  { label: 'Sante', slug: 'sante' },
+  { label: 'Hygiene', slug: 'hygiene' },
+  { label: 'Homme', slug: 'homme' },
 ];
 
-const categories = ['Tous', 'Médicaments', 'Parapharmacie', 'Soins & Beauté', 'Bébé & Maman', 'Vitamines', 'Hygiène & Santé'];
+const subCategoryLabels = {
+  cheveux: 'Cheveux',
+  visage: 'Visage',
+  corps: 'Corps',
+  shampoings: 'Shampoings',
+  'apres-shampoings': 'Apres-shampoings',
+  masques: 'Masques',
+  'soins-anti-chute': 'Soins anti-chute',
+  colorations: 'Colorations',
+  nettoyants: 'Nettoyants',
+  hydratants: 'Hydratants',
+  serums: 'Serums',
+  'anti-age': 'Anti-age',
+  'protection-solaire': 'Protection solaire',
+  bebe: 'Bebe',
+  maman: 'Maman',
+  accessoires: 'Accessoires',
+  'change-bebe': 'Change bebe',
+  'toilette-bebe': 'Toilette bebe',
+  'soins-peau-bebe': 'Soins peau bebe',
+  'biberons-tetines': 'Biberons et tetines',
+  'nutrition-bebe': 'Nutrition bebe',
+  grossesse: 'Grossesse',
+  allaitement: 'Allaitement',
+  'soins-vergetures': 'Soins vergetures',
+  'complements-maman': 'Complements maman',
+  'securite-bebe': 'Securite bebe',
+  'repas-bebe': 'Repas bebe',
+  'sommeil-bebe': 'Sommeil bebe',
+  'hygiene-maman': 'Hygiene maman',
+  'bien-etre': 'Bien-etre',
+  'premiers-soins': 'Premiers soins',
+  'materiel-medical': 'Materiel medical',
+  vitamines: 'Vitamines',
+  mineraux: 'Mineraux',
+  immunite: 'Immunite',
+  'sommeil-stress': 'Sommeil et stress',
+  pansements: 'Pansements',
+  desinfectants: 'Desinfectants',
+  'douleurs-musculaires': 'Douleurs musculaires',
+  thermometres: 'Thermometres',
+  tensiometres: 'Tensiometres',
+  glycemie: 'Glycemie',
+  orthopedie: 'Orthopedie',
+  aerosols: 'Aerosols',
+  'hygiene-quotidienne': 'Hygiene quotidienne',
+  'bucco-dentaire': 'Bucco-dentaire',
+  protection: 'Protection',
+  'gels-douche': 'Gels douche',
+  savons: 'Savons',
+  deodorants: 'Deodorants',
+  'hygiene-intime': 'Hygiene intime',
+  dentifrices: 'Dentifrices',
+  'brosses-a-dents': 'Brosses a dents',
+  'bains-de-bouche': 'Bains de bouche',
+  'fils-dentaires': 'Fils dentaires',
+  'masques-protection': 'Masques',
+  'gels-hydroalcooliques': 'Gels hydroalcooliques',
+  lingettes: 'Lingettes',
+  antiseptiques: 'Antiseptiques',
+  rasage: 'Rasage',
+  'soins-homme': 'Soins homme',
+  'cheveux-homme': 'Cheveux homme',
+  'mousses-a-raser': 'Mousses a raser',
+  'apres-rasage': 'Apres-rasage',
+  rasoirs: 'Rasoirs',
+  'soins-barbe': 'Soins barbe',
+  'hydratants-visage-homme': 'Hydratants visage',
+  'anti-age-homme': 'Anti-age homme',
+  'nettoyants-visage-homme': 'Nettoyants visage',
+  'contour-yeux-homme': 'Contour des yeux',
+  'shampoings-homme': 'Shampoings homme',
+  'anti-chute-homme': 'Anti-chute homme',
+  coiffants: 'Coiffants',
+  antipelliculaire: 'Antipelliculaire',
+};
+
+const subCategoryGroups = {
+  cheveux: ['shampoings', 'apres-shampoings', 'masques', 'soins-anti-chute', 'colorations'],
+  visage: ['nettoyants', 'hydratants', 'serums', 'anti-age', 'protection-solaire'],
+  corps: ['laits', 'huiles', 'gommages', 'mains-pieds', 'minceur'],
+  bebe: ['change-bebe', 'toilette-bebe', 'soins-peau-bebe', 'biberons-tetines', 'nutrition-bebe'],
+  maman: ['grossesse', 'allaitement', 'soins-vergetures', 'complements-maman'],
+  accessoires: ['securite-bebe', 'repas-bebe', 'sommeil-bebe', 'hygiene-maman'],
+  'bien-etre': ['vitamines', 'mineraux', 'immunite', 'sommeil-stress'],
+  'premiers-soins': ['pansements', 'desinfectants', 'douleurs-musculaires', 'thermometres'],
+  'materiel-medical': ['tensiometres', 'glycemie', 'orthopedie', 'aerosols'],
+  'hygiene-quotidienne': ['gels-douche', 'savons', 'deodorants', 'hygiene-intime'],
+  'bucco-dentaire': ['dentifrices', 'brosses-a-dents', 'bains-de-bouche', 'fils-dentaires'],
+  protection: ['masques-protection', 'gels-hydroalcooliques', 'lingettes', 'antiseptiques'],
+  rasage: ['mousses-a-raser', 'apres-rasage', 'rasoirs', 'soins-barbe'],
+  'soins-homme': ['hydratants-visage-homme', 'anti-age-homme', 'nettoyants-visage-homme', 'contour-yeux-homme'],
+  'cheveux-homme': ['shampoings-homme', 'anti-chute-homme', 'coiffants', 'antipelliculaire'],
+};
+
 const sortOptions = [
   { label: 'Populaire', value: 'popular' },
-  { label: 'Nouveautés', value: 'newest' },
+  { label: 'Nouveautes', value: 'newest' },
   { label: 'Prix croissant', value: 'price_asc' },
-  { label: 'Prix décroissant', value: 'price_desc' },
+  { label: 'Prix decroissant', value: 'price_desc' },
   { label: 'Meilleures notes', value: 'rating' },
 ];
 
 export default function Products() {
-  const [searchParams] = useSearchParams();
-  const [products, setProducts] = useState(mockProducts);
-  const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [category, setCategory] = useState(searchParams.get('category') || 'Tous');
-  const [subCategory] = useState(searchParams.get('subCategory') || '');
+  const { products } = useProducts();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryParam = searchParams.get('category') || '';
+  const subCategoryParam = searchParams.get('subCategory') || '';
+  const searchParam = searchParams.get('search') || '';
+
+  const search = searchParam;
   const [sort, setSort] = useState('popular');
   const [priceRange, setPriceRange] = useState([0, 500]);
   const [showFilters, setShowFilters] = useState(false);
   const [inStockOnly, setInStockOnly] = useState(false);
 
-  useEffect(() => {
-    setLoading(true);
-    api.get(`/products?search=${search}&category=${category !== 'Tous' ? category : ''}&subCategory=${subCategory}&sort=${sort}`)
-      .then(({ data }) => { if (data?.products?.length) setProducts(data.products); })
-      .catch(() => {
-        let filtered = [...mockProducts];
-        if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) || p.brand?.toLowerCase().includes(search.toLowerCase()));
-        if (category !== 'Tous') filtered = filtered.filter(p => p.category === category);
-        if (inStockOnly) filtered = filtered.filter(p => p.stock > 0);
-        filtered = filtered.filter(p => p.price >= priceRange[0] && p.price <= priceRange[1]);
-        if (sort === 'price_asc') filtered.sort((a, b) => a.price - b.price);
-        else if (sort === 'price_desc') filtered.sort((a, b) => b.price - a.price);
-        else if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
-        setProducts(filtered);
-      })
-      .finally(() => setLoading(false));
-  }, [search, category, subCategory, sort, priceRange, inStockOnly]);
+  const activeCategoryLabel = useMemo(() => {
+    if (!categoryParam) return 'Tous';
+    return categories.find((category) => category.slug === categoryParam)?.label || categoryParam;
+  }, [categoryParam]);
+
+  const activeSubCategoryLabel = useMemo(() => {
+    if (!subCategoryParam) return '';
+    return subCategoryLabels[subCategoryParam] || subCategoryParam;
+  }, [subCategoryParam]);
+
+  const filteredProducts = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+
+    const nextProducts = products.filter((product) => {
+      const productTitle = (product.title || product.name || '').toLowerCase();
+      const brandName = typeof product.brand === 'object' ? product.brand?.name || '' : product.brand || '';
+      const productBrand = brandName.toLowerCase();
+      const matchesSearch = !normalizedSearch || productTitle.includes(normalizedSearch) || productBrand.includes(normalizedSearch);
+      const matchesCategory = !categoryParam || product.category === categoryParam;
+      const allowedSubCategories = subCategoryGroups[subCategoryParam] || [subCategoryParam];
+      const matchesSubCategory = !subCategoryParam || allowedSubCategories.includes(product.subCategory);
+      const matchesStock = !inStockOnly || product.stock > 0;
+      const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1];
+
+      return matchesSearch && matchesCategory && matchesSubCategory && matchesStock && matchesPrice;
+    });
+
+    return [...nextProducts].sort((a, b) => {
+      if (sort === 'price_asc') return a.price - b.price;
+      if (sort === 'price_desc') return b.price - a.price;
+      if (sort === 'rating') return (b.rating || 0) - (a.rating || 0);
+      if (sort === 'newest') return String(b.id).localeCompare(String(a.id));
+      return (b.numReviews || 0) - (a.numReviews || 0);
+    });
+  }, [categoryParam, inStockOnly, priceRange, products, search, sort, subCategoryParam]);
+
+  const handleCategoryFilter = (category) => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.delete('subCategory');
+
+    if (category) nextParams.set('category', category.slug);
+    else nextParams.delete('category');
+
+    setSearchParams(nextParams);
+  };
+
+  const handleSearchChange = (value) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (value) nextParams.set('search', value);
+    else nextParams.delete('search');
+    setSearchParams(nextParams);
+  };
+
+  const resetFilters = () => {
+    setPriceRange([0, 500]);
+    setInStockOnly(false);
+    setSearchParams({});
+  };
 
   return (
     <div className="min-h-screen bg-gray-50/40">
-      <div className="bg-white border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <h1 className="text-2xl md:text-3xl font-black text-gray-900 mb-4">Nos Produits</h1>
+      <div className="border-b border-gray-100 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+          <h1 className="mb-4 text-2xl font-black text-gray-900 md:text-3xl">Nos Produits</h1>
           <div className="flex gap-3">
             <div className="relative flex-1">
               <SearchIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+              <input
+                type="text"
+                value={search}
+                onChange={(event) => handleSearchChange(event.target.value)}
                 placeholder="Rechercher un produit, marque..."
-                className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all" />
+                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-10 pr-4 text-sm transition-all focus:border-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/30"
+              />
               {search && (
-                <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2">
+                <button type="button" onClick={() => handleSearchChange('')} className="absolute right-3 top-1/2 -translate-y-1/2">
                   <CloseIcon sx={{ fontSize: 16 }} className="text-gray-400 hover:text-gray-600" />
                 </button>
               )}
             </div>
-            <button onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-3 rounded-xl border font-medium text-sm transition-all ${showFilters ? 'bg-green-600 text-white border-green-600' : 'bg-white text-gray-700 border-gray-200 hover:border-green-300'}`}>
+            <button
+              type="button"
+              onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-all ${showFilters ? 'border-green-600 bg-green-600 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-green-300'}`}
+            >
               <TuneIcon sx={{ fontSize: 16 }} /> Filtres
             </button>
           </div>
-          <div className="flex gap-2 mt-4 overflow-x-auto scrollbar-hide pb-1">
-            {categories.map(cat => (
-              <button key={cat} onClick={() => setCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all ${category === cat ? 'bg-green-600 text-white shadow-md shadow-green-200' : 'bg-white border border-gray-200 text-gray-600 hover:border-green-300 hover:text-green-700'}`}>
-                {cat}
+
+          <div className="scrollbar-hide mt-4 flex gap-2 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => handleCategoryFilter(null)}
+              className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-all ${!categoryParam ? 'bg-green-600 text-white shadow-md shadow-green-200' : 'border border-gray-200 bg-white text-gray-600 hover:border-green-300 hover:text-green-700'}`}
+            >
+              Tous
+            </button>
+            {categories.map((category) => (
+              <button
+                key={category.slug}
+                type="button"
+                onClick={() => handleCategoryFilter(category)}
+                className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-all ${categoryParam === category.slug ? 'bg-green-600 text-white shadow-md shadow-green-200' : 'border border-gray-200 bg-white text-gray-600 hover:border-green-300 hover:text-green-700'}`}
+              >
+                {category.label}
               </button>
             ))}
           </div>
+
+          {(categoryParam || subCategoryParam) && (
+            <p className="mt-3 text-sm text-gray-500">
+              Filtre actif: <span className="font-semibold text-gray-900">{activeCategoryLabel}</span>
+              {activeSubCategoryLabel && <span> / <span className="font-semibold text-gray-900">{activeSubCategoryLabel}</span></span>}
+            </p>
+          )}
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex gap-6">
           {showFilters && (
             <aside className="w-64 shrink-0">
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-card p-5 sticky top-24 space-y-6">
+              <div className="shadow-card sticky top-24 space-y-6 rounded-2xl border border-gray-100 bg-white p-5">
                 <h3 className="font-bold text-gray-900">Filtres</h3>
                 <div>
-                  <p className="text-sm font-semibold text-gray-700 mb-3">Prix (MAD)</p>
-                  <div className="flex items-center gap-3 mb-2">
-                    <input type="number" value={priceRange[0]} onChange={e => setPriceRange([+e.target.value, priceRange[1]])}
-                      className="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-green-400" />
-                    <span className="text-gray-400 text-sm">—</span>
-                    <input type="number" value={priceRange[1]} onChange={e => setPriceRange([priceRange[0], +e.target.value])}
-                      className="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-green-400" />
+                  <p className="mb-3 text-sm font-semibold text-gray-700">Prix (MAD)</p>
+                  <div className="mb-2 flex items-center gap-3">
+                    <input
+                      type="number"
+                      value={priceRange[0]}
+                      onChange={(event) => setPriceRange([Number(event.target.value), priceRange[1]])}
+                      className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:border-green-400 focus:outline-none"
+                    />
+                    <span className="text-sm text-gray-400">-</span>
+                    <input
+                      type="number"
+                      value={priceRange[1]}
+                      onChange={(event) => setPriceRange([priceRange[0], Number(event.target.value)])}
+                      className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:border-green-400 focus:outline-none"
+                    />
                   </div>
                 </div>
-                <div>
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <div className={`w-10 h-5 rounded-full transition-colors relative ${inStockOnly ? 'bg-green-600' : 'bg-gray-200'}`} onClick={() => setInStockOnly(!inStockOnly)}>
-                      <div className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${inStockOnly ? 'translate-x-5' : 'translate-x-0.5'}`} />
-                    </div>
-                    <span className="text-sm font-medium text-gray-700">En stock seulement</span>
-                  </label>
-                </div>
-                <button onClick={() => { setSearch(''); setCategory('Tous'); setPriceRange([0, 500]); setInStockOnly(false); }}
-                  className="w-full py-2 text-sm text-red-500 hover:bg-red-50 rounded-xl transition-colors font-medium">
-                  Réinitialiser les filtres
+                <label className="flex cursor-pointer items-center gap-3">
+                  <span
+                    onClick={() => setInStockOnly(!inStockOnly)}
+                    className={`relative h-5 w-10 rounded-full transition-colors ${inStockOnly ? 'bg-green-600' : 'bg-gray-200'}`}
+                  >
+                    <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${inStockOnly ? 'translate-x-5' : 'translate-x-0.5'}`} />
+                  </span>
+                  <span className="text-sm font-medium text-gray-700">En stock seulement</span>
+                </label>
+                <button type="button" onClick={resetFilters} className="w-full rounded-xl py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-50">
+                  Reinitialiser les filtres
                 </button>
               </div>
             </aside>
           )}
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-6">
-              <p className="text-sm text-gray-500"><span className="font-semibold text-gray-900">{products.length}</span> produits trouvés</p>
+          <div className="min-w-0 flex-1">
+            <div className="mb-6 flex items-center justify-between">
+              <p className="text-sm text-gray-500"><span className="font-semibold text-gray-900">{filteredProducts.length}</span> produits trouves</p>
               <div className="relative">
-                <select value={sort} onChange={e => setSort(e.target.value)}
-                  className="appearance-none pl-3 pr-8 py-2 bg-white border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-green-400 cursor-pointer">
-                  {sortOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                <select
+                  value={sort}
+                  onChange={(event) => setSort(event.target.value)}
+                  className="cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white py-2 pl-3 pr-8 text-sm text-gray-700 focus:border-green-400 focus:outline-none"
+                >
+                  {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
-                <KeyboardArrowDownIcon sx={{ fontSize: 16 }} className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                <KeyboardArrowDownIcon sx={{ fontSize: 16 }} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-gray-400" />
               </div>
             </div>
 
-            {loading ? <Loader /> : products.length === 0 ? (
-              <div className="text-center py-20">
-                <div className="text-6xl mb-4">🔍</div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">Aucun produit trouvé</h3>
-                <p className="text-gray-500 mb-6">Essayez de modifier vos filtres.</p>
-                <button onClick={() => { setSearch(''); setCategory('Tous'); }} className="px-5 py-2.5 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700">Réinitialiser</button>
+            {filteredProducts.length === 0 ? (
+              <div className="py-20 text-center">
+                <div className="mb-4 text-6xl">?</div>
+                <h3 className="mb-2 text-xl font-bold text-gray-900">Aucun produit trouve</h3>
+                <p className="mb-6 text-gray-500">Essayez de modifier vos filtres.</p>
+                <button type="button" onClick={resetFilters} className="rounded-xl bg-green-600 px-5 py-2.5 font-semibold text-white hover:bg-green-700">Reinitialiser</button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {products.map(p => <ProductCard key={p._id} product={p} />)}
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {filteredProducts.map((product) => <ProductCard key={product._id} product={product} />)}
               </div>
             )}
           </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../lib/api';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
@@ -14,8 +14,10 @@ import AddIcon from '@mui/icons-material/Add';
 import CheckIcon from '@mui/icons-material/Check';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useProducts } from '../context/ProductContext';
 import ProductCard from '../components/ProductCard';
 import Loader from '../components/Loader';
+import ProductImage from '../components/ProductImage';
 
 const mockProduct = {
   _id: '2', name: 'Bioderma Sensibio H2O', brand: 'Bioderma', price: 89,
@@ -35,16 +37,22 @@ export default function ProductDetail() {
   const { id } = useParams();
   const { addToCart } = useCart();
   const { toggleWishlist, isWishlisted } = useWishlist();
-  const [product, setProduct] = useState(mockProduct);
+  const { getProductById, products } = useProducts();
+  const contextProduct = getProductById(id);
+  const [product, setProduct] = useState(contextProduct || mockProduct);
   const [loading, setLoading] = useState(false);
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState('description');
   const [added, setAdded] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
-    api.get(`/products/${id}`).then(({ data }) => setProduct(data.product || data)).catch(() => {}).finally(() => setLoading(false));
-  }, [id]);
+    api.get(`/products/${id}`)
+      .then(({ data }) => setProduct(data.product || data))
+      .catch(() => setProduct(contextProduct || mockProduct))
+      .finally(() => setLoading(false));
+  }, [contextProduct, id]);
 
   const handleAddToCart = () => { addToCart(product, qty); setAdded(true); setTimeout(() => setAdded(false), 2000); };
   const discount = product.originalPrice ? Math.round((1 - product.price / product.originalPrice) * 100) : null;
@@ -68,12 +76,13 @@ export default function ProductDetail() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
         <div className="bg-white rounded-3xl border border-gray-100 shadow-card overflow-hidden mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
-            <div className="bg-gray-50 aspect-square flex items-center justify-center relative p-12">
+            <div className="bg-gray-50 aspect-square flex items-center justify-center relative p-0">
+              <ProductImage product={product} className="absolute inset-0 z-10 h-full w-full" />
               <div className="text-[180px] select-none opacity-80">💊</div>
-              {product.isNew && <span className="absolute top-5 left-5 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full">NOUVEAU</span>}
-              {discount && <span className="absolute top-5 right-5 bg-red-500 text-white text-sm font-bold px-3 py-1.5 rounded-full">-{discount}%</span>}
+              {product.isNew && <span className="absolute top-5 left-5 z-20 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full">NOUVEAU</span>}
+              {discount && <span className="absolute top-5 right-5 z-20 bg-red-500 text-white text-sm font-bold px-3 py-1.5 rounded-full">-{discount}%</span>}
               <button onClick={() => toggleWishlist(product)}
-                className={`absolute bottom-5 right-5 w-10 h-10 rounded-xl flex items-center justify-center shadow-md transition-all ${wishlisted ? 'bg-red-500 text-white' : 'bg-white text-gray-500 hover:bg-red-50 hover:text-red-500'}`}>
+                className={`absolute bottom-5 right-5 z-20 w-10 h-10 rounded-xl flex items-center justify-center shadow-md transition-all ${wishlisted ? 'bg-red-500 text-white' : 'bg-white text-gray-500 hover:bg-red-50 hover:text-red-500'}`}>
                 {wishlisted ? <FavoriteIcon sx={{ fontSize: 20 }} /> : <FavoriteBorderIcon sx={{ fontSize: 20 }} />}
               </button>
             </div>
@@ -178,7 +187,7 @@ export default function ProductDetail() {
         <div>
           <h2 className="text-2xl font-black text-gray-900 mb-6">Produits similaires</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-            {mockRelated.map(p => <ProductCard key={p._id} product={p} />)}
+            {(products.length ? products.filter((item) => item._id !== product._id).slice(0, 4) : mockRelated).map(p => <ProductCard key={p._id} product={p} />)}
           </div>
         </div>
       </div>

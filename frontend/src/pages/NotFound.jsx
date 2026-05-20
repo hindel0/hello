@@ -1,11 +1,8 @@
-import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import HomeIcon from '@mui/icons-material/Home';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
 export default function NotFound() {
-  const navigate = useNavigate();
-
   return (
     <div className="min-h-[80vh] flex flex-col items-center justify-center px-4 text-center">
       {/* Visual */}
