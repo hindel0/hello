@@ -198,8 +198,20 @@ const menuCategories = [
   },
 ];
 
-const categoryPath = (categorySlug) => `/products?category=${categorySlug}`;
-const sectionPath = (categorySlug, sectionSlug) => `${categoryPath(categorySlug)}&subCategory=${sectionSlug}`;
+const productsPath = (params) => {
+  const searchParams = new URLSearchParams(params);
+  return `/products?${searchParams.toString()}`;
+};
+
+const categoryPath = (categorySlug) => productsPath({ category: categorySlug });
+const sectionPath = (categorySlug, sectionSlug) => productsPath({
+  category: categorySlug,
+  subCategory: sectionSlug,
+});
+const itemPath = (categorySlug, itemSlug) => productsPath({
+  category: categorySlug,
+  subCategory: itemSlug,
+});
 
 function MenuPanel({ category }) {
   return (
@@ -219,7 +231,7 @@ function MenuPanel({ category }) {
               {section.items.map((item) => (
                 <Link
                   key={item.slug}
-                  to={sectionPath(category.slug, item.slug)}
+                  to={itemPath(category.slug, item.slug)}
                   className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-green-50 hover:text-green-800"
                 >
                   {item.label}
@@ -265,7 +277,7 @@ function MobileMegaMenu() {
                     {section.items.map((item) => (
                       <Link
                         key={item.slug}
-                        to={sectionPath(category.slug, item.slug)}
+                        to={itemPath(category.slug, item.slug)}
                         className="rounded-md px-2 py-1.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-green-50 hover:text-green-800"
                       >
                         {item.label}

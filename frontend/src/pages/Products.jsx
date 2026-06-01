@@ -5,6 +5,7 @@ import TuneIcon from '@mui/icons-material/Tune';
 import CloseIcon from '@mui/icons-material/Close';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import ProductCard from '../components/ProductCard';
+import ProductImage from '../components/ProductImage';
 import { useProducts } from '../context/ProductContext';
 
 const categories = [
@@ -118,6 +119,43 @@ const sortOptions = [
   { label: 'Meilleures notes', value: 'rating' },
 ];
 
+const slugify = (value = '') => String(value)
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/&/g, ' et ')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '');
+
+const relationSlugs = (value) => {
+  if (!value) return [];
+  const values = Array.isArray(value) ? value : [value];
+
+  return values
+    .flatMap((item) => {
+      if (!item) return [];
+      if (typeof item === 'object') return [item.slug, item.name, item._id].filter(Boolean);
+      return [item];
+    })
+    .map(slugify)
+    .filter(Boolean);
+};
+
+const productCategorySlugs = (product = {}) => [
+  ...relationSlugs(product.categories),
+  ...relationSlugs(product.category),
+  ...relationSlugs(product.main_category),
+];
+
+const productSubCategorySlugs = (product = {}) => {
+  return [
+    ...relationSlugs(product.subCategories),
+    ...relationSlugs(product.subCategory),
+    ...relationSlugs(product.subcategory),
+    ...relationSlugs(product.sub_item),
+  ];
+};
+
 export default function Products() {
   const { products } = useProducts();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -149,9 +187,11 @@ export default function Products() {
       const brandName = typeof product.brand === 'object' ? product.brand?.name || '' : product.brand || '';
       const productBrand = brandName.toLowerCase();
       const matchesSearch = !normalizedSearch || productTitle.includes(normalizedSearch) || productBrand.includes(normalizedSearch);
-      const matchesCategory = !categoryParam || product.category === categoryParam;
+      const productCategories = productCategorySlugs(product);
+      const matchesCategory = !categoryParam || productCategories.includes(categoryParam);
       const allowedSubCategories = subCategoryGroups[subCategoryParam] || [subCategoryParam];
-      const matchesSubCategory = !subCategoryParam || allowedSubCategories.includes(product.subCategory);
+      const productSubCategories = productSubCategorySlugs(product);
+      const matchesSubCategory = !subCategoryParam || productSubCategories.some((slug) => allowedSubCategories.includes(slug));
       const matchesStock = !inStockOnly || product.stock > 0;
       const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1];
 
@@ -167,6 +207,29 @@ export default function Products() {
     });
   }, [categoryParam, inStockOnly, priceRange, products, search, sort, subCategoryParam]);
 
+  const visibleSubCategories = useMemo(() => {
+    if (!categoryParam) return [];
+
+    const directSlugs = Object.values(subCategoryGroups)
+      .flat()
+      .filter((slug, index, allSlugs) => allSlugs.indexOf(slug) === index);
+
+    return directSlugs
+      .map((slug) => {
+        const subProducts = products
+          .filter((product) => productCategorySlugs(product).includes(categoryParam))
+          .filter((product) => productSubCategorySlugs(product).includes(slug));
+
+        return {
+          slug,
+          label: subCategoryLabels[slug] || slug,
+          products: subProducts.slice(0, 4),
+          count: subProducts.length,
+        };
+      })
+      .filter((subCategory) => subCategory.count > 0);
+  }, [categoryParam, products]);
+
   const handleCategoryFilter = (category) => {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete('subCategory');
@@ -174,6 +237,12 @@ export default function Products() {
     if (category) nextParams.set('category', category.slug);
     else nextParams.delete('category');
 
+    setSearchParams(nextParams);
+  };
+
+  const handleSubCategoryFilter = (slug) => {
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('subCategory', slug);
     setSearchParams(nextParams);
   };
 
@@ -245,6 +314,50 @@ export default function Products() {
               Filtre actif: <span className="font-semibold text-gray-900">{activeCategoryLabel}</span>
               {activeSubCategoryLabel && <span> / <span className="font-semibold text-gray-900">{activeSubCategoryLabel}</span></span>}
             </p>
+          )}
+
+          {visibleSubCategories.length > 0 && (
+            <div className="mt-5">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-sm font-black uppercase tracking-[0.18em] text-[#9a7400]">Sous-categories</h2>
+                {subCategoryParam && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nextParams = new URLSearchParams(searchParams);
+                      nextParams.delete('subCategory');
+                      setSearchParams(nextParams);
+                    }}
+                    className="text-xs font-semibold text-gray-500 hover:text-green-700"
+                  >
+                    Tout afficher
+                  </button>
+                )}
+              </div>
+              <div className="scrollbar-hide flex gap-3 overflow-x-auto pb-2">
+                {visibleSubCategories.map((subCategory) => (
+                  <button
+                    key={subCategory.slug}
+                    type="button"
+                    onClick={() => handleSubCategoryFilter(subCategory.slug)}
+                    className={`w-[230px] shrink-0 overflow-hidden rounded-2xl border bg-white text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#d6b24c] hover:shadow-md ${subCategoryParam === subCategory.slug ? 'border-green-600 ring-2 ring-green-100' : 'border-gray-100'}`}
+                  >
+                    <div className="grid h-24 grid-cols-4 bg-[#fffdfa]">
+                      {subCategory.products.map((product) => (
+                        <ProductImage key={product._id} product={product} compact className="h-full border-r border-white last:border-r-0" />
+                      ))}
+                      {Array.from({ length: Math.max(0, 4 - subCategory.products.length) }).map((_, index) => (
+                        <div key={`empty-${subCategory.slug}-${index}`} className="h-full border-r border-white bg-gradient-to-br from-[#fffdfa] to-[#f2ead7] last:border-r-0" />
+                      ))}
+                    </div>
+                    <div className="p-3">
+                      <p className="line-clamp-1 text-sm font-black text-gray-950">{subCategory.label}</p>
+                      <p className="mt-0.5 text-xs font-semibold text-gray-400">{subCategory.count} produits</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </div>

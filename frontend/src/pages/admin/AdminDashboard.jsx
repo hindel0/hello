@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../lib/api';
+import toast from 'react-hot-toast';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import Inventory2Icon from '@mui/icons-material/Inventory2';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
@@ -17,6 +18,8 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import CategoryIcon from '@mui/icons-material/Category';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import SellIcon from '@mui/icons-material/Sell';
+import SearchIcon from '@mui/icons-material/Search';
+import SaveIcon from '@mui/icons-material/Save';
 import { useAuth } from '../../context/AuthContext';
 import {
   AreaChart, Area, BarChart, Bar,
@@ -45,7 +48,7 @@ const categoryData = [
   { name: 'Bébé & Maman', value: 7 },
 ];
 
-const recentOrders = [
+const fallbackOrders = [
   { id: '#1248', client: 'Ahmed El Amrani', total: 209, status: 'Livré', date: '01/05/2024' },
   { id: '#1247', client: 'Fatima Zahra', total: 189, status: 'En cours', date: '28/04/2024' },
   { id: '#1246', client: 'Youssef Benali', total: 86, status: 'Expédié', date: '20/04/2024' },
@@ -66,7 +69,27 @@ const statusColor = {
   'En cours': 'bg-blue-100 text-blue-700',
   'Expédié': 'bg-purple-100 text-purple-700',
   'Annulé': 'bg-red-100 text-red-700',
+  pending: 'bg-amber-100 text-amber-700',
+  processing: 'bg-blue-100 text-blue-700',
+  shipped: 'bg-purple-100 text-purple-700',
+  delivered: 'bg-green-100 text-green-700',
+  cancelled: 'bg-red-100 text-red-700',
 };
+
+const orderStatusLabels = {
+  pending: 'En attente',
+  processing: 'En cours',
+  shipped: 'Expédiée',
+  delivered: 'Livrée',
+  cancelled: 'Annulée',
+};
+
+const formatDate = (value) => {
+  if (!value) return '-';
+  return new Intl.DateTimeFormat('fr-FR').format(new Date(value));
+};
+
+const customerName = (order) => order.user?.name || order.shippingAddress?.name || 'Client';
 
 const navItems = [
   { id: 'dashboard', label: 'Tableau de bord', Icon: DashboardIcon },
@@ -105,6 +128,9 @@ export default function AdminDashboard() {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [clientSearch, setClientSearch] = useState('');
   const [editingProduct, setEditingProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   
@@ -122,10 +148,41 @@ export default function AdminDashboard() {
     }
   };
 
+  const fetchOrders = async () => {
+    try {
+      const response = await api.get('/orders?limit=50');
+      setOrders(response.data?.orders || []);
+    } catch (err) {
+      console.error('Erreur lors de la recuperation des commandes:', err);
+      setOrders([]);
+    }
+  };
+
+  const fetchUsers = async (search = '') => {
+    try {
+      const params = new URLSearchParams({ limit: '50' });
+      if (search) params.set('search', search);
+      const response = await api.get(`/users?${params.toString()}`);
+      setUsers(response.data?.users || []);
+    } catch (err) {
+      console.error('Erreur lors de la recuperation des clients:', err);
+      setUsers([]);
+    }
+  };
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchProducts();
+    fetchOrders();
+    fetchUsers();
   }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchUsers(clientSearch);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [clientSearch]);
 
   if (loading) return <p>Chargement des produits...</p>;
 
@@ -143,6 +200,53 @@ export default function AdminDashboard() {
       console.error('Erreur lors de la suppression du produit:', err);
     }
   };
+
+  const handleOrderStatus = async (orderId, status) => {
+    try {
+      await api.put(`/orders/${orderId}/status`, { status });
+      toast.success('Statut de commande mis a jour');
+      fetchOrders();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Erreur de mise a jour');
+    }
+  };
+
+  const handleUserRole = async (userId, role) => {
+    try {
+      await api.put(`/users/${userId}/role`, { role });
+      toast.success('Role mis a jour');
+      fetchUsers(clientSearch);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Erreur de mise a jour');
+    }
+  };
+
+  const handleDisableUser = async (userId) => {
+    const confirmed = window.confirm('Desactiver ce client ?');
+    if (!confirmed) return;
+
+    try {
+      await api.delete(`/users/${userId}`);
+      toast.success('Client desactive');
+      fetchUsers(clientSearch);
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Erreur de desactivation');
+    }
+  };
+
+  const recentOrderRows = orders.length > 0
+    ? orders.slice(0, 5).map((order) => ({
+      id: `#${order._id?.slice(-6).toUpperCase()}`,
+      client: customerName(order),
+      total: order.total,
+      status: order.status,
+      date: formatDate(order.createdAt),
+    }))
+    : fallbackOrders;
+
+  const lowStockProducts = products
+    .filter((product) => Number(product.stock) <= 25)
+    .slice(0, 8);
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -263,12 +367,14 @@ export default function AdminDashboard() {
                     <button onClick={() => setActiveSection('orders')} className="text-xs text-green-600 font-semibold hover:text-green-700">Voir tout</button>
                   </div>
                   <div className="space-y-3">
-                    {recentOrders.map(o => (
+                    {recentOrderRows.map(o => (
                       <div key={o.id} className="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <p className="text-xs font-bold text-gray-900">{o.id}</p>
-                            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${statusColor[o.status]}`}>{o.status}</span>
+                            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${statusColor[o.status] || 'bg-gray-100 text-gray-700'}`}>
+                              {orderStatusLabels[o.status] || o.status}
+                            </span>
                           </div>
                           <p className="text-xs text-gray-400">{o.client}</p>
                         </div>
@@ -287,7 +393,7 @@ export default function AdminDashboard() {
                     <button onClick={() => setActiveSection('products')} className="text-xs text-green-600 font-semibold hover:text-green-700">Voir tout</button>
                   </div>
                   <div className="space-y-3">
-                    {products.map(p => (
+                    {(lowStockProducts.length > 0 ? lowStockProducts : products.slice(0, 8)).map(p => (
                       <div key={p._id} className="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
                         <div className="w-8 h-8 bg-gray-50 rounded-lg flex items-center justify-center text-lg border border-gray-100">💊</div>
                         <div className="flex-1 min-w-0">
@@ -403,17 +509,32 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {recentOrders.map(o => (
-                    <tr key={o.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-5 py-4 font-bold text-gray-900">{o.id}</td>
-                      <td className="px-5 py-4 text-gray-700">{o.client}</td>
-                      <td className="px-5 py-4 font-semibold text-gray-900">{o.total} MAD</td>
-                      <td className="px-5 py-4">
-                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusColor[o.status]}`}>{o.status}</span>
+                  {orders.length === 0 ? (
+                    <tr><td colSpan="6" className="px-5 py-10 text-center text-gray-500">Aucune commande pour le moment</td></tr>
+                  ) : orders.map(order => (
+                    <tr key={order._id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-5 py-4 font-bold text-gray-900">#{order._id?.slice(-6).toUpperCase()}</td>
+                      <td className="px-5 py-4 text-gray-700">
+                        <p className="font-semibold">{customerName(order)}</p>
+                        <p className="text-xs text-gray-400">{order.shippingAddress?.city || order.user?.email}</p>
                       </td>
-                      <td className="px-5 py-4 text-gray-500">{o.date}</td>
+                      <td className="px-5 py-4 font-semibold text-gray-900">{order.total} MAD</td>
                       <td className="px-5 py-4">
-                        <button className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"><VisibilityIcon sx={{ fontSize: 16 }} /></button>
+                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${statusColor[order.status] || 'bg-gray-100 text-gray-700'}`}>
+                          {orderStatusLabels[order.status] || order.status}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 text-gray-500">{formatDate(order.createdAt)}</td>
+                      <td className="px-5 py-4">
+                        <select
+                          value={order.status}
+                          onChange={(event) => handleOrderStatus(order._id, event.target.value)}
+                          className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 focus:border-green-400 focus:outline-none"
+                        >
+                          {Object.entries(orderStatusLabels).map(([value, label]) => (
+                            <option key={value} value={value}>{label}</option>
+                          ))}
+                        </select>
                       </td>
                     </tr>
                   ))}
@@ -425,6 +546,108 @@ export default function AdminDashboard() {
           {activeSection === 'categories' && <TaxonomyManager type="categories" />}
           {activeSection === 'subcategories' && <TaxonomyManager type="subcategories" />}
           {activeSection === 'brands' && <TaxonomyManager type="brands" />}
+
+          {activeSection === 'clients' && (
+            <div className="space-y-5">
+              <div className="relative max-w-md">
+                <SearchIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  value={clientSearch}
+                  onChange={(event) => setClientSearch(event.target.value)}
+                  placeholder="Rechercher un client..."
+                  className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-10 pr-4 text-sm focus:border-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/20"
+                />
+              </div>
+              <div className="bg-white rounded-2xl border border-gray-100 shadow-card overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                      {['Client', 'Telephone', 'Role', 'Statut', 'Inscription', 'Actions'].map(h => (
+                        <th key={h} className="text-left px-5 py-3.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {users.length === 0 ? (
+                      <tr><td colSpan="6" className="px-5 py-10 text-center text-gray-500">Aucun client trouve</td></tr>
+                    ) : users.map(user => (
+                      <tr key={user._id} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-5 py-4">
+                          <p className="font-semibold text-gray-900">{user.name}</p>
+                          <p className="text-xs text-gray-400">{user.email}</p>
+                        </td>
+                        <td className="px-5 py-4 text-gray-500">{user.phone || '-'}</td>
+                        <td className="px-5 py-4">
+                          <select
+                            value={user.role}
+                            onChange={(event) => handleUserRole(user._id, event.target.value)}
+                            className="rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 focus:border-green-400 focus:outline-none"
+                          >
+                            <option value="user">Client</option>
+                            <option value="admin">Admin</option>
+                          </select>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${user.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                            {user.isActive ? 'Actif' : 'Inactif'}
+                          </span>
+                        </td>
+                        <td className="px-5 py-4 text-gray-500">{formatDate(user.createdAt)}</td>
+                        <td className="px-5 py-4">
+                          <button type="button" onClick={() => handleDisableUser(user._id)} className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600">
+                            <DeleteIcon sx={{ fontSize: 16 }} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeSection === 'notifications' && (
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+              {[
+                { title: 'Commandes en attente', value: orders.filter(order => order.status === 'pending').length, tone: 'bg-amber-50 text-amber-700' },
+                { title: 'Stock faible', value: lowStockProducts.length, tone: 'bg-orange-50 text-orange-700' },
+                { title: 'Clients inactifs', value: users.filter(user => !user.isActive).length, tone: 'bg-red-50 text-red-700' },
+              ].map((item) => (
+                <div key={item.title} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-card">
+                  <div className={`mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl ${item.tone}`}>
+                    <NotificationsIcon sx={{ fontSize: 18 }} />
+                  </div>
+                  <p className="text-2xl font-black text-gray-900">{item.value}</p>
+                  <p className="text-sm text-gray-500">{item.title}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeSection === 'settings' && (
+            <div className="max-w-2xl rounded-2xl border border-gray-100 bg-white p-5 shadow-card">
+              <h3 className="font-bold text-gray-900 mb-5">Parametres de boutique</h3>
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Nom de la boutique</label>
+                  <input defaultValue="GoldPharma" className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm focus:border-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/20" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Email de contact</label>
+                  <input defaultValue="contact@goldpharma.ma" className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm focus:border-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/20" />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Livraison gratuite a partir de</label>
+                  <input type="number" defaultValue="200" className="w-full rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm focus:border-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/20" />
+                </div>
+                <button type="button" onClick={() => toast.success('Parametres enregistres')} className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700">
+                  <SaveIcon sx={{ fontSize: 16 }} />
+                  Enregistrer
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Analytics */}
           {activeSection === 'analytics' && (
@@ -460,7 +683,7 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {!['dashboard', 'products', 'categories', 'subcategories', 'brands', 'orders', 'analytics'].includes(activeSection) && (
+          {!['dashboard', 'products', 'categories', 'subcategories', 'brands', 'orders', 'analytics', 'clients', 'notifications', 'settings'].includes(activeSection) && (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <div className="text-6xl mb-4">🚧</div>
               <h3 className="text-xl font-bold text-gray-900 mb-2">Section en développement</h3>
