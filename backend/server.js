@@ -20,6 +20,10 @@ app.use('/api/categories', require('./routes/categories'));
 app.use('/api/subcategories', require('./routes/subcategories'));
 app.use('/api/brands', require('./routes/brands'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/b2b-requests', require('./routes/b2bRequests'));
+app.use('/api/settings', require('./routes/settings'));
+app.use('/api/promo-banners', require('./routes/promoBanners'));
+app.use('/api/promotions', require('./routes/promotions'));
 
 // Health check
 app.get('/api/health', (req, res) => res.json({ status: 'OK', timestamp: new Date() }));

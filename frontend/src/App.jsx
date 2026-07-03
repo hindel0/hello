@@ -4,22 +4,28 @@ import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { ProductProvider } from './context/ProductContext';
+import { SettingsProvider } from './context/SettingsContext';
 import { ProtectedRoute, AdminRoute } from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Products from './pages/Products';
+import Subcategories from './pages/Subcategories';
+import SubcategoryProducts from './pages/SubcategoryProducts';
+import SearchResults from './pages/SearchResults';
 import ProductDetail from './pages/ProductDetail';
 import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import BusinessRegistration from './pages/BusinessRegistration';
 import Dashboard from './pages/Dashboard';
 import Wishlist from './pages/Wishlist';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import NotFound from './pages/NotFound';
 import ScrollToTop from './components/ScrollToTop';
 import BackToTop from './components/BackToTop';
+import WhatsAppButton from './components/WhatsAppButton';
 
 
 
@@ -30,6 +36,7 @@ function Layout({ children }) {
       <main className="flex-1">{children}</main>
       <Footer />
       <BackToTop />
+      <WhatsAppButton />
     </div>
   );
 }
@@ -47,9 +54,10 @@ export default function App() {
     <BrowserRouter>
       <ScrollToTop />
       <AuthProvider>
-        <CartProvider>
-          <WishlistProvider>
-            <ProductProvider>
+        <SettingsProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <ProductProvider>
               <Toaster
                 position="top-right"
                 toastOptions={{
@@ -76,6 +84,10 @@ export default function App() {
 
               {/* Main app with Navbar + Footer */}
               <Route path="/" element={<Layout><Home /></Layout>} />
+              <Route path="/espace-pro" element={<Layout><BusinessRegistration /></Layout>} />
+              <Route path="/subcategories" element={<Layout><Subcategories /></Layout>} />
+              <Route path="/search" element={<Layout><SearchResults /></Layout>} />
+              <Route path="/:categorySlug/:subcategorySlug" element={<Layout><SubcategoryProducts /></Layout>} />
               <Route path="/products" element={<Layout><Products /></Layout>} />
               <Route path="/products/:id" element={<Layout><ProductDetail /></Layout>} />
               <Route path="/cart" element={<Layout><Cart /></Layout>} />
@@ -96,6 +108,7 @@ export default function App() {
             </ProductProvider>
           </WishlistProvider>
         </CartProvider>
+        </SettingsProvider>
       </AuthProvider>
     </BrowserRouter>
   );

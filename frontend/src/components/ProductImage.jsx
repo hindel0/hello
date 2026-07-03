@@ -68,7 +68,7 @@ function FallbackProductVisual({ product, compact = false }) {
 
       {!compact && (
         <div className="absolute bottom-4 left-4 right-4 text-center">
-          <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500">{brand || 'GoldPharma'}</p>
+          <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500">{brand || 'GoldPara'}</p>
         </div>
       )}
     </div>
@@ -81,7 +81,7 @@ export default function ProductImage({ product, className = '', imgClassName = '
   return (
     <div className={`overflow-hidden bg-[#fffdfa] ${className}`}>
       {src ? (
-        <img src={src} alt={product?.name || 'Produit'} className={`h-full w-full object-cover ${imgClassName}`} />
+        <img src={src} alt={product?.name || 'Produit'} className={`h-full w-full object-contain p-4 ${imgClassName}`} />
       ) : (
         <FallbackProductVisual product={product} compact={compact} />
       )}

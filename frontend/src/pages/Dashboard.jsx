@@ -69,7 +69,7 @@ function ProfileTab() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-card p-6">
+      <div className="premium-panel rounded-2xl p-6">
         <div className="flex items-center justify-between mb-5">
           <h3 className="font-bold text-gray-900">Informations personnelles</h3>
           <button onClick={() => editing ? setEditing(false) : setEditing(true)}
@@ -88,7 +88,7 @@ function ProfileTab() {
                   value={form[f.field]}
                   onChange={e => setForm(prev => ({ ...prev, [f.field]: e.target.value }))}
                   placeholder={f.placeholder || ''}
-                  className="mt-1 w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400"
+                  className="premium-input mt-1 w-full rounded-xl px-3 py-2.5 text-sm focus:outline-none"
                 />
               ) : (
                 <p className="mt-1 text-sm font-medium text-gray-900">{form[f.field] || '—'}</p>
@@ -106,7 +106,7 @@ function ProfileTab() {
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-card p-6">
+      <div className="premium-panel rounded-2xl p-6">
         <h3 className="font-bold text-gray-900 mb-4">Sécurité du compte</h3>
         <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
           <div>
@@ -143,7 +143,7 @@ function OrdersTab() {
     return (
       <div className="space-y-4">
         {[1, 2, 3].map(i => (
-          <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-card p-5 animate-pulse">
+          <div key={i} className="premium-panel animate-pulse rounded-2xl p-5">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-gray-100 rounded-xl" />
               <div className="flex-1 space-y-2">
@@ -181,7 +181,7 @@ function OrdersTab() {
         const itemCount = Array.isArray(order.items) ? order.items.length : 0;
 
         return (
-          <div key={order._id} className="bg-white rounded-2xl border border-gray-100 shadow-card p-5 flex items-center gap-4">
+          <div key={order._id} className="premium-panel flex items-center gap-4 rounded-2xl p-5">
             <div className="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center shrink-0">
               <Inventory2Icon sx={{ fontSize: 24 }} className="text-green-600" />
             </div>
@@ -245,13 +245,13 @@ export default function Dashboard() {
   const handleLogout = () => { logout(); navigate('/'); };
 
   return (
-    <div className="min-h-screen bg-gray-50/40">
+    <div className="shop-shell min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <aside className="lg:col-span-1">
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-card p-5 sticky top-24">
+            <div className="premium-panel sticky top-24 rounded-2xl p-5">
               <div className="flex flex-col items-center text-center mb-5 pb-5 border-b border-gray-100">
-                <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-green-700 rounded-2xl flex items-center justify-center text-white text-2xl font-black mb-3">
+                <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#221a1e] to-[#9e5149] text-2xl font-black text-white">
                   {user?.name?.[0]?.toUpperCase()}
                 </div>
                 <p className="font-bold text-gray-900">{user?.name}</p>

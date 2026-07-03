@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, useEffect } from 'react';
 import productsData from '../data/productsData';
+import api from '../lib/api';
 
 const ProductContext = createContext(null);
 
@@ -26,6 +27,19 @@ const normalizeProduct = (product) => {
 export function ProductProvider({ children }) {
   const [products, setProducts] = useState(() => productsData.map(normalizeProduct));
 
+  useEffect(() => {
+    api.get('/products')
+      .then(({ data }) => {
+        const fetched = data.products || data;
+        if (Array.isArray(fetched) && fetched.length > 0) {
+          setProducts(fetched.map(normalizeProduct));
+        }
+      })
+      .catch((err) => {
+        console.error('Error fetching products from backend:', err);
+      });
+  }, []);
+
   const addProduct = useCallback((newProduct) => {
     const productToAdd = normalizeProduct({
       ...newProduct,
@@ -33,6 +47,7 @@ export function ProductProvider({ children }) {
       category: newProduct.category || 'soins-et-beaute',
       stock: Number(newProduct.stock ?? 0),
       price: Number(newProduct.price ?? 0),
+      wholesalePrice: newProduct.wholesalePrice ? Number(newProduct.wholesalePrice) : null,
       originalPrice: newProduct.originalPrice ? Number(newProduct.originalPrice) : null,
     });
 

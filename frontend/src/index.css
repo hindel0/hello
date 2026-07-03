@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary-50: #f0fdf4;
-  --color-primary-100: #dcfce7;
-  --color-primary-200: #bbf7d0;
-  --color-primary-300: #86efac;
-  --color-primary-400: #4ade80;
-  --color-primary-500: #22c55e;
-  --color-primary-600: #16a34a;
-  --color-primary-700: #15803d;
-  --color-primary-800: #166534;
-  --color-primary-900: #14532d;
+  --color-primary-50: #fff7fb;
+  --color-primary-100: #ffeaf3;
+  --color-primary-200: #ffd6e7;
+  --color-primary-300: #f9abc9;
+  --color-primary-400: #ef7fa6;
+  --color-primary-500: #df5f8b;
+  --color-primary-600: #c44473;
+  --color-primary-700: #9e315c;
+  --color-primary-800: #7f294c;
+  --color-primary-900: #522033;
 
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-display: 'Inter', system-ui, sans-serif;
@@ -29,26 +29,29 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 
   body {
     font-family: 'Inter', system-ui, sans-serif;
     background:
-      radial-gradient(circle at top left, rgba(184, 137, 0, 0.08), transparent 34rem),
-      radial-gradient(circle at 80% 8%, rgba(20, 83, 45, 0.07), transparent 30rem),
-      linear-gradient(180deg, #fbfaf6 0%, #f7f3ea 100%);
-    color: #111827;
+      radial-gradient(circle at 8% 0%, rgba(255, 214, 231, 0.72), transparent 32rem),
+      radial-gradient(circle at 92% 8%, rgba(202, 242, 219, 0.48), transparent 30rem),
+      linear-gradient(180deg, #fff9fc 0%, #fff 42%, #f7fbf8 100%);
+    color: #1f2933;
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
   }
 
   ::selection {
-    background: #14532d;
+    background: #0f6b55;
     color: #ffffff;
   }
 
   #root {
     min-height: 100vh;
+    overflow-x: hidden;
   }
 
   img {
@@ -65,48 +68,127 @@
     display: none;
   }
   .glass {
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border-bottom: 1px solid rgba(214, 178, 76, 0.14);
+    background: rgba(255, 247, 251, 0.9);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid rgba(249, 171, 201, 0.38);
   }
   .text-gradient {
-    background: linear-gradient(135deg, #111827, #14532d 48%, #b88900);
+    background: linear-gradient(135deg, #1f2933, #c44473 48%, #0f8a6a);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
   .shadow-card {
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 45px rgba(48, 38, 15, 0.07);
+    box-shadow: 0 1px 2px rgba(31, 41, 51, 0.04), 0 20px 48px rgba(196, 68, 115, 0.09);
   }
   .shadow-card-hover {
-    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12), 0 34px 80px rgba(48, 38, 15, 0.12);
+    box-shadow: 0 16px 34px rgba(31, 41, 51, 0.1), 0 34px 80px rgba(196, 68, 115, 0.14);
   }
   .premium-panel {
     background:
-      linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,252,245,0.9));
-    border: 1px solid rgba(222, 205, 160, 0.48);
-    box-shadow: 0 18px 45px rgba(48, 38, 15, 0.08);
+      linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,247,251,0.92));
+    border: 1px solid rgba(255, 214, 231, 0.78);
+    box-shadow: 0 20px 50px rgba(196, 68, 115, 0.08);
   }
   .gold-accent {
-    color: #b88900;
+    color: #ff6f61;
   }
   .luxury-border {
-    border: 1px solid rgba(214, 178, 76, 0.34);
+    border: 1px solid rgba(249, 171, 201, 0.58);
   }
   .luxury-surface {
     background:
-      radial-gradient(circle at 20% 0%, rgba(214, 178, 76, 0.16), transparent 24rem),
-      linear-gradient(135deg, #101820 0%, #0f241f 54%, #2e250d 100%);
+      radial-gradient(circle at 16% 0%, rgba(255, 255, 255, 0.38), transparent 24rem),
+      linear-gradient(135deg, #f9abc9 0%, #ef7fa6 50%, #ff7f6e 100%);
   }
   .luxury-button {
-    background: linear-gradient(135deg, #111827, #17372d);
-    box-shadow: 0 14px 28px rgba(17, 24, 39, 0.18);
+    background: linear-gradient(135deg, #ff7f6e, #ef5f78);
+    box-shadow: 0 16px 32px rgba(239, 95, 120, 0.22);
   }
   .luxury-button:hover {
-    background: linear-gradient(135deg, #0f172a, #14532d);
+    background: linear-gradient(135deg, #ff6a55, #df4c72);
   }
   .gold-rule {
-    background: linear-gradient(90deg, transparent, rgba(184, 137, 0, 0.65), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 127, 110, 0.7), transparent);
+  }
+  .shop-shell {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.82), rgba(255,247,251,0.72)),
+      radial-gradient(circle at top right, rgba(255, 214, 231, 0.48), transparent 28rem);
+  }
+  .page-hero {
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.98), rgba(255,247,251,0.94)),
+      radial-gradient(circle at 90% 0%, rgba(202, 242, 219, 0.38), transparent 22rem);
+    border-bottom: 1px solid rgba(255, 214, 231, 0.74);
+  }
+  .premium-input {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(249, 171, 201, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 10px 26px rgba(196, 68, 115, 0.05);
+  }
+  .premium-input:focus {
+    border-color: #ef7fa6;
+    box-shadow: 0 0 0 4px rgba(249, 171, 201, 0.24);
+  }
+  .soft-chip {
+    background: rgba(255, 247, 251, 0.94);
+    border: 1px solid rgba(249, 171, 201, 0.6);
+    color: #7f294c;
+  }
+  .soft-chip:hover {
+    border-color: rgba(239, 127, 166, 0.75);
+    background: #ffffff;
+  }
+  .active-chip {
+    background: linear-gradient(135deg, #0f6b55, #21a67a);
+    color: white;
+    box-shadow: 0 12px 24px rgba(15, 107, 85, 0.2);
+  }
+  .premium-link {
+    color: #c44473;
+  }
+  .premium-link:hover {
+    color: #0f6b55;
+  }
+  .dermo-surface {
+    background:
+      radial-gradient(circle at 12% 10%, rgba(202, 242, 219, 0.25), transparent 22rem),
+      linear-gradient(135deg, #0f3d34 0%, #0f6b55 54%, #20a575 100%);
+  }
+
+  .bg-green-600,
+  .hover\:bg-green-700:hover {
+    background: linear-gradient(135deg, #0f8a6a, #21a67a) !important;
+  }
+  .bg-green-700 {
+    background: #0f6b55 !important;
+  }
+  .bg-green-50 {
+    background-color: #effaf4 !important;
+  }
+  .bg-green-100 {
+    background-color: #dff6e8 !important;
+  }
+  .text-green-600,
+  .text-green-700,
+  .text-green-800,
+  .hover\:text-green-700:hover,
+  .hover\:text-green-800:hover {
+    color: #0f6b55 !important;
+  }
+  .border-green-300,
+  .border-green-400,
+  .border-green-500,
+  .border-green-600,
+  .hover\:border-green-300:hover {
+    border-color: #21a67a !important;
+  }
+  .ring-green-100 {
+    --tw-ring-color: #dff6e8 !important;
+  }
+  .accent-green-600 {
+    accent-color: #0f8a6a;
   }
 }

@@ -9,172 +9,127 @@ const { slugify } = require('./services/slugService');
 
 const catalog = [
   {
-    name: 'Soins & Beauté',
+    name: 'Soins & Beaute',
     slug: 'soins-et-beaute',
     groups: [
-      {
-        name: 'Cheveux',
-        subcategories: [
-          { name: 'Shampoings', slug: 'shampoings', keywords: 'shampoo,bottle,haircare', priceBase: 89, products: ['Shampoing Douceur Quotidien', 'Shampoing Réparateur Kératine', 'Shampoing Purifiant Menthe'] },
-          { name: 'Après-shampoings', slug: 'apres-shampoings', keywords: 'conditioner,haircare,bottle', priceBase: 92, products: ['Après-shampoing Nutrition Intense', 'Baume Démêlant Brillance', 'Après-shampoing Réparateur Argan'] },
-          { name: 'Masques', slug: 'masques', keywords: 'hair-mask,cosmetic-jar,haircare', priceBase: 135, products: ['Masque Capillaire Nutrition', 'Masque Réparateur Karité', 'Masque Éclat Cheveux Colorés'] },
-          { name: 'Soins anti-chute', slug: 'soins-anti-chute', keywords: 'hair-serum,dropper,haircare', priceBase: 169, products: ['Sérum Anti-Chute Fortifiant', 'Ampoules Densité Cheveux', 'Lotion Racines Fortes'] },
-          { name: 'Colorations', slug: 'colorations', keywords: 'hair-color,beauty,box', priceBase: 115, products: ['Coloration Châtain Naturel', 'Coloration Blond Doré', 'Soin Repigmentant Brun'] },
-        ],
-      },
-      {
-        name: 'Visage',
-        subcategories: [
-          { name: 'Nettoyants', slug: 'nettoyants', keywords: 'face-cleanser,skincare,bottle', priceBase: 79, products: ['Gel Nettoyant Peaux Sensibles', 'Mousse Nettoyante Douce', 'Eau Micellaire Apaisante'] },
-          { name: 'Hydratants', slug: 'hydratants', keywords: 'face-cream,skincare,jar', priceBase: 119, products: ['Crème Hydratante 24H', 'Gel-Crème Hydratant Léger', 'Crème Riche Peaux Sèches'] },
-          { name: 'Sérums', slug: 'serums', keywords: 'serum,dropper,skincare', priceBase: 179, products: ['Sérum Acide Hyaluronique', 'Sérum Vitamine C Éclat', 'Sérum Niacinamide Pureté'] },
-          { name: 'Anti-âge', slug: 'anti-age', keywords: 'anti-aging,skincare,cream', priceBase: 199, products: ['Soin Anti-Âge Fermeté', 'Crème Lift Nuit', 'Contour Yeux Anti-Rides'] },
-          { name: 'Protection solaire', slug: 'protection-solaire', keywords: 'sunscreen,skincare,spf', priceBase: 129, products: ['Fluide Solaire SPF50+', 'Crème Solaire Invisible SPF50', 'Stick Solaire Zones Sensibles'] },
-        ],
-      },
-      {
-        name: 'Corps',
-        subcategories: [
-          { name: 'Laits', slug: 'laits', keywords: 'body-lotion,skincare,bottle', priceBase: 99, products: ['Lait Corps Hydratant', 'Lait Réparateur Peaux Sèches', 'Lait Corps Amande Douce'] },
-          { name: 'Huiles', slug: 'huiles', keywords: 'body-oil,cosmetic-oil,bottle', priceBase: 149, products: ['Huile Corps Satinée', 'Huile Sèche Multi-Usage', 'Huile Nourrissante Argan'] },
-          { name: 'Gommages', slug: 'gommages', keywords: 'body-scrub,cosmetic-jar,spa', priceBase: 109, products: ['Gommage Corps Sucre Brun', 'Exfoliant Doux Peaux Sensibles', 'Gommage Tonifiant Agrumes'] },
-          { name: 'Mains et pieds', slug: 'mains-pieds', keywords: 'hand-cream,foot-cream,skincare', priceBase: 69, products: ['Crème Mains Réparatrice', 'Baume Pieds Secs', 'Soin Ongles et Cuticules'] },
-          { name: 'Minceur', slug: 'minceur', keywords: 'body-care,slimming,cream', priceBase: 189, products: ['Gel Minceur Cryo-Actif', 'Crème Fermeté Corps', 'Soin Drainant Silhouette'] },
-        ],
-      },
+      { name: 'Cheveux', subcategories: [
+        { name: 'Shampoings', slug: 'shampoings', keywords: 'shampoo,bottle,haircare' },
+        { name: 'Apres-shampoings', slug: 'apres-shampoings', keywords: 'conditioner,haircare,bottle' },
+        { name: 'Masques', slug: 'masques', keywords: 'hair-mask,cosmetic-jar,haircare' },
+        { name: 'Soins anti-chute', slug: 'soins-anti-chute', keywords: 'hair-serum,dropper,haircare' },
+        { name: 'Colorations', slug: 'colorations', keywords: 'hair-color,beauty,box' },
+      ] },
+      { name: 'Visage', subcategories: [
+        { name: 'Nettoyants', slug: 'nettoyants', keywords: 'face-cleanser,skincare,bottle' },
+        { name: 'Hydratants', slug: 'hydratants', keywords: 'face-cream,skincare,jar' },
+        { name: 'Serums', slug: 'serums', keywords: 'serum,dropper,skincare' },
+        { name: 'Anti-age', slug: 'anti-age', keywords: 'anti-aging,skincare,cream' },
+        { name: 'Protection solaire', slug: 'protection-solaire', keywords: 'sunscreen,skincare,spf' },
+      ] },
+      { name: 'Corps', subcategories: [
+        { name: 'Laits', slug: 'laits', keywords: 'body-lotion,skincare,bottle' },
+        { name: 'Huiles', slug: 'huiles', keywords: 'body-oil,cosmetic-oil,bottle' },
+        { name: 'Gommages', slug: 'gommages', keywords: 'body-scrub,cosmetic-jar,spa' },
+        { name: 'Mains et pieds', slug: 'mains-pieds', keywords: 'hand-cream,foot-cream,skincare' },
+        { name: 'Minceur', slug: 'minceur', keywords: 'body-care,slimming,cream' },
+      ] },
     ],
   },
   {
-    name: 'Bébé & Maman',
+    name: 'Bebe & Maman',
     slug: 'bebe-et-maman',
     groups: [
-      {
-        name: 'Bébé',
-        subcategories: [
-          { name: 'Change bébé', slug: 'change-bebe', keywords: 'baby-diapers,baby-care', priceBase: 95, products: ['Couches Bébé Douceur Taille 3', 'Liniment Change Bébé', 'Crème Change Protectrice'] },
-          { name: 'Toilette bébé', slug: 'toilette-bebe', keywords: 'baby-bath,baby-shampoo', priceBase: 75, products: ['Gel Lavant Bébé Sans Savon', 'Shampoing Bébé Douceur', 'Eau Nettoyante Bébé'] },
-          { name: 'Soins peau bébé', slug: 'soins-peau-bebe', keywords: 'baby-lotion,baby-skincare', priceBase: 89, products: ['Lait Hydratant Bébé', 'Crème Visage Bébé', 'Baume Relipidant Bébé'] },
-          { name: 'Biberons et tétines', slug: 'biberons-tetines', keywords: 'baby-bottle,pacifier', priceBase: 65, products: ['Biberon Anti-Colique 260ml', 'Lot Tétines Débit Moyen', 'Sucette Physiologique Nuit'] },
-          { name: 'Nutrition bébé', slug: 'nutrition-bebe', keywords: 'baby-food,infant-nutrition', priceBase: 115, products: ['Céréales Bébé Multi-Céréales', 'Lait Croissance 3ème Âge', 'Compotes Bébé Bio'] },
-        ],
-      },
-      {
-        name: 'Maman',
-        subcategories: [
-          { name: 'Grossesse', slug: 'grossesse', keywords: 'pregnancy,wellness,vitamins', priceBase: 139, products: ['Complément Grossesse Oméga 3', 'Huile Massage Grossesse', 'Ceinture Confort Maternité'] },
-          { name: 'Allaitement', slug: 'allaitement', keywords: 'breastfeeding,mother,baby', priceBase: 119, products: ['Tisane Allaitement Bio', 'Coussinets Allaitement', 'Crème Mamelons Apaisante'] },
-          { name: 'Soins vergetures', slug: 'soins-vergetures', keywords: 'stretch-mark,body-oil,skincare', priceBase: 159, products: ['Huile Vergetures Prévention', 'Crème Vergetures Fermeté', 'Sérum Corps Élasticité'] },
-          { name: 'Compléments maman', slug: 'complements-maman', keywords: 'supplements,vitamins,women', priceBase: 149, products: ['Multivitamines Jeune Maman', 'Fer et Folates Maman', 'Magnésium Maternité'] },
-        ],
-      },
-      {
-        name: 'Accessoires',
-        subcategories: [
-          { name: 'Sécurité bébé', slug: 'securite-bebe', keywords: 'baby-monitor,baby-safety', priceBase: 189, products: ['Thermomètre Bain Bébé', 'Mouche-Bébé Doux', 'Veilleuse Nomade Bébé'] },
-          { name: 'Repas bébé', slug: 'repas-bebe', keywords: 'baby-feeding,baby-spoon', priceBase: 79, products: ['Cuillères Silicone Bébé', 'Bol Ventouse Bébé', 'Tasse Apprentissage'] },
-          { name: 'Sommeil bébé', slug: 'sommeil-bebe', keywords: 'baby-sleep,nursery', priceBase: 129, products: ['Brume Sommeil Bébé', 'Doudou Apaisant', 'Gigoteuse Légère'] },
-          { name: 'Hygiène maman', slug: 'hygiene-maman', keywords: 'mother-care,hygiene', priceBase: 99, products: ['Gel Intime Post-Partum', 'Serviettes Maternité', 'Spray Apaisant Maman'] },
-        ],
-      },
+      { name: 'Bebe', subcategories: [
+        { name: 'Change bebe', slug: 'change-bebe', keywords: 'baby-diapers,baby-care' },
+        { name: 'Toilette bebe', slug: 'toilette-bebe', keywords: 'baby-bath,baby-shampoo' },
+        { name: 'Soins peau bebe', slug: 'soins-peau-bebe', keywords: 'baby-lotion,baby-skincare' },
+        { name: 'Biberons et tetines', slug: 'biberons-tetines', keywords: 'baby-bottle,pacifier' },
+        { name: 'Nutrition bebe', slug: 'nutrition-bebe', keywords: 'baby-food,infant-nutrition' },
+      ] },
+      { name: 'Maman', subcategories: [
+        { name: 'Grossesse', slug: 'grossesse', keywords: 'pregnancy,wellness,vitamins' },
+        { name: 'Allaitement', slug: 'allaitement', keywords: 'breastfeeding,mother,baby' },
+        { name: 'Soins vergetures', slug: 'soins-vergetures', keywords: 'stretch-mark,body-oil,skincare' },
+        { name: 'Complements maman', slug: 'complements-maman', keywords: 'supplements,vitamins,women' },
+      ] },
+      { name: 'Accessoires', subcategories: [
+        { name: 'Securite bebe', slug: 'securite-bebe', keywords: 'baby-monitor,baby-safety' },
+        { name: 'Repas bebe', slug: 'repas-bebe', keywords: 'baby-feeding,baby-spoon' },
+        { name: 'Sommeil bebe', slug: 'sommeil-bebe', keywords: 'baby-sleep,nursery' },
+        { name: 'Hygiene maman', slug: 'hygiene-maman', keywords: 'mother-care,hygiene' },
+      ] },
     ],
   },
   {
-    name: 'Santé',
+    name: 'Sante',
     slug: 'sante',
     groups: [
-      {
-        name: 'Bien-être',
-        subcategories: [
-          { name: 'Vitamines', slug: 'vitamines', keywords: 'vitamins,supplements,bottle', priceBase: 119, products: ['Vitamine C 1000mg', 'Complexe Multivitamines', 'Vitamine D3 Forte'] },
-          { name: 'Minéraux', slug: 'mineraux', keywords: 'minerals,supplements,bottle', priceBase: 99, products: ['Magnésium B6', 'Zinc Immunité', 'Calcium Vitamine D'] },
-          { name: 'Immunité', slug: 'immunite', keywords: 'immune-support,supplements', priceBase: 135, products: ['Echinacée Défenses Naturelles', 'Propolis Gorge', 'Complexe Immunité Hiver'] },
-          { name: 'Sommeil et stress', slug: 'sommeil-stress', keywords: 'sleep,stress,supplements', priceBase: 129, products: ['Mélatonine Nuit Paisible', 'Magnésium Relax', 'Tisane Sommeil Bio'] },
-        ],
-      },
-      {
-        name: 'Premiers soins',
-        subcategories: [
-          { name: 'Pansements', slug: 'pansements', keywords: 'bandage,first-aid', priceBase: 45, products: ['Pansements Waterproof', 'Pansements Peaux Sensibles', 'Compresses Stériles'] },
-          { name: 'Désinfectants', slug: 'desinfectants', keywords: 'antiseptic,first-aid,bottle', priceBase: 55, products: ['Spray Désinfectant Doux', 'Solution Antiseptique', 'Lingettes Désinfectantes'] },
-          { name: 'Douleurs musculaires', slug: 'douleurs-musculaires', keywords: 'muscle-pain,balm,sports-care', priceBase: 89, products: ['Gel Musculaire Chauffant', 'Baume Arnica Sport', 'Patchs Décontractants'] },
-          { name: 'Thermomètres', slug: 'thermometres', keywords: 'thermometer,medical-device', priceBase: 129, products: ['Thermomètre Digital', 'Thermomètre Frontal', 'Thermomètre Auriculaire'] },
-        ],
-      },
-      {
-        name: 'Matériel médical',
-        subcategories: [
-          { name: 'Tensiomètres', slug: 'tensiometres', keywords: 'blood-pressure-monitor,medical', priceBase: 349, products: ['Tensiomètre Bras Automatique', 'Tensiomètre Poignet Compact', 'Tensiomètre Connecté'] },
-          { name: 'Glycémie', slug: 'glycemie', keywords: 'glucose-meter,diabetes,medical', priceBase: 239, products: ['Lecteur Glycémie Kit', 'Bandelettes Glycémie', 'Lancettes Stériles'] },
-          { name: 'Orthopédie', slug: 'orthopedie', keywords: 'orthopedic-support,brace', priceBase: 149, products: ['Genouillère Maintien', 'Ceinture Lombaire', 'Attelle Poignet'] },
-          { name: 'Aérosols', slug: 'aerosols', keywords: 'nebulizer,medical-device', priceBase: 329, products: ['Nébuliseur Compact', 'Masque Aérosol Enfant', 'Kit Aérosol Familial'] },
-        ],
-      },
+      { name: 'Bien-etre', subcategories: [
+        { name: 'Vitamines', slug: 'vitamines', keywords: 'vitamins,supplements,bottle' },
+        { name: 'Mineraux', slug: 'mineraux', keywords: 'minerals,supplements,bottle' },
+        { name: 'Immunite', slug: 'immunite', keywords: 'immune-support,supplements' },
+        { name: 'Sommeil et stress', slug: 'sommeil-stress', keywords: 'sleep,stress,supplements' },
+      ] },
+      { name: 'Premiers soins', subcategories: [
+        { name: 'Pansements', slug: 'pansements', keywords: 'bandage,first-aid' },
+        { name: 'Desinfectants', slug: 'desinfectants', keywords: 'antiseptic,first-aid,bottle' },
+        { name: 'Douleurs musculaires', slug: 'douleurs-musculaires', keywords: 'muscle-pain,balm,sports-care' },
+        { name: 'Thermometres', slug: 'thermometres', keywords: 'thermometer,medical-device' },
+      ] },
+      { name: 'Materiel medical', subcategories: [
+        { name: 'Tensiometres', slug: 'tensiometres', keywords: 'blood-pressure-monitor,medical' },
+        { name: 'Glycemie', slug: 'glycemie', keywords: 'glucose-meter,diabetes,medical' },
+        { name: 'Orthopedie', slug: 'orthopedie', keywords: 'orthopedic-support,brace' },
+        { name: 'Aerosols', slug: 'aerosols', keywords: 'nebulizer,medical-device' },
+      ] },
     ],
   },
   {
-    name: 'Hygiène',
+    name: 'Hygiene',
     slug: 'hygiene',
     groups: [
-      {
-        name: 'Hygiène quotidienne',
-        subcategories: [
-          { name: 'Gels douche', slug: 'gels-douche', keywords: 'shower-gel,bathroom,bottle', priceBase: 59, products: ['Gel Douche Surgras', 'Gel Douche Fleur de Coton', 'Gel Douche Peaux Sensibles'] },
-          { name: 'Savons', slug: 'savons', keywords: 'soap,skincare,bath', priceBase: 35, products: ['Savon Dermatologique', 'Savon Surgras Amande', 'Pain Nettoyant Sans Savon'] },
-          { name: 'Déodorants', slug: 'deodorants', keywords: 'deodorant,personal-care', priceBase: 49, products: ['Déodorant 48H Peaux Sensibles', 'Déodorant Roll-On Fraîcheur', 'Déodorant Spray Sans Alcool'] },
-          { name: 'Hygiène intime', slug: 'hygiene-intime', keywords: 'intimate-hygiene,personal-care', priceBase: 69, products: ['Gel Intime Douceur', 'Lingettes Intimes Apaisantes', 'Soin Lavant Intime pH Neutre'] },
-        ],
-      },
-      {
-        name: 'Bucco-dentaire',
-        subcategories: [
-          { name: 'Dentifrices', slug: 'dentifrices', keywords: 'toothpaste,dental-care', priceBase: 39, products: ['Dentifrice Blancheur Douce', 'Dentifrice Gencives Sensibles', 'Dentifrice Fluor Protection'] },
-          { name: 'Brosses à dents', slug: 'brosses-a-dents', keywords: 'toothbrush,dental-care', priceBase: 45, products: ['Brosse à Dents Souple', 'Brosse à Dents Électrique', 'Brosse Interdentaire'] },
-          { name: 'Bains de bouche', slug: 'bains-de-bouche', keywords: 'mouthwash,dental-care,bottle', priceBase: 55, products: ['Bain de Bouche Fraîcheur', 'Bain de Bouche Gencives', 'Bain de Bouche Sans Alcool'] },
-          { name: 'Fils dentaires', slug: 'fils-dentaires', keywords: 'dental-floss,dental-care', priceBase: 35, products: ['Fil Dentaire Ciré', 'Ruban Dentaire Doux', 'Bâtonnets Interdentaires'] },
-        ],
-      },
-      {
-        name: 'Protection',
-        subcategories: [
-          { name: 'Masques', slug: 'masques-protection', keywords: 'medical-mask,protection', priceBase: 49, products: ['Masques Chirurgicaux x50', 'Masques FFP2 x10', 'Masques Enfant Colorés'] },
-          { name: 'Gels hydroalcooliques', slug: 'gels-hydroalcooliques', keywords: 'hand-sanitizer,bottle', priceBase: 39, products: ['Gel Hydroalcoolique 100ml', 'Gel Mains Aloe Vera', 'Spray Désinfectant Mains'] },
-          { name: 'Lingettes', slug: 'lingettes', keywords: 'wipes,hygiene,pack', priceBase: 29, products: ['Lingettes Désinfectantes Surface', 'Lingettes Mains Fraîches', 'Lingettes Multi-Usages'] },
-          { name: 'Antiseptiques', slug: 'antiseptiques', keywords: 'antiseptic,bottle,medical', priceBase: 59, products: ['Solution Antiseptique 250ml', 'Spray Antiseptique Familial', 'Compresses Antiseptiques'] },
-        ],
-      },
+      { name: 'Hygiene quotidienne', subcategories: [
+        { name: 'Gels douche', slug: 'gels-douche', keywords: 'shower-gel,bathroom,bottle' },
+        { name: 'Savons', slug: 'savons', keywords: 'soap,skincare,bath' },
+        { name: 'Deodorants', slug: 'deodorants', keywords: 'deodorant,personal-care' },
+        { name: 'Hygiene intime', slug: 'hygiene-intime', keywords: 'intimate-hygiene,personal-care' },
+      ] },
+      { name: 'Bucco-dentaire', subcategories: [
+        { name: 'Dentifrices', slug: 'dentifrices', keywords: 'toothpaste,dental-care' },
+        { name: 'Brosses a dents', slug: 'brosses-a-dents', keywords: 'toothbrush,dental-care' },
+        { name: 'Bains de bouche', slug: 'bains-de-bouche', keywords: 'mouthwash,dental-care,bottle' },
+        { name: 'Fils dentaires', slug: 'fils-dentaires', keywords: 'dental-floss,dental-care' },
+      ] },
+      { name: 'Protection', subcategories: [
+        { name: 'Masques', slug: 'masques-protection', keywords: 'medical-mask,protection' },
+        { name: 'Gels hydroalcooliques', slug: 'gels-hydroalcooliques', keywords: 'hand-sanitizer,bottle' },
+        { name: 'Lingettes', slug: 'lingettes', keywords: 'wipes,hygiene,pack' },
+        { name: 'Antiseptiques', slug: 'antiseptiques', keywords: 'antiseptic,bottle,medical' },
+      ] },
     ],
   },
   {
     name: 'Homme',
     slug: 'homme',
     groups: [
-      {
-        name: 'Rasage',
-        subcategories: [
-          { name: 'Mousses à raser', slug: 'mousses-a-raser', keywords: 'shaving-foam,men-grooming', priceBase: 59, products: ['Mousse à Raser Peaux Sensibles', 'Gel Rasage Fraîcheur', 'Crème de Rasage Protectrice'] },
-          { name: 'Après-rasage', slug: 'apres-rasage', keywords: 'aftershave,men-skincare', priceBase: 89, products: ['Baume Après-Rasage Apaisant', 'Lotion Après-Rasage Fraîcheur', 'Soin Réparateur Rasage'] },
-          { name: 'Rasoirs', slug: 'rasoirs', keywords: 'razor,men-grooming', priceBase: 99, products: ['Rasoir 5 Lames Précision', 'Recharges Rasoir x4', 'Rasoir Sécurité Métal'] },
-          { name: 'Soins barbe', slug: 'soins-barbe', keywords: 'beard-oil,beard-care', priceBase: 119, products: ['Huile Barbe Nourrissante', 'Baume Barbe Disciplinant', 'Shampoing Barbe Doux'] },
-        ],
-      },
-      {
-        name: 'Soins homme',
-        subcategories: [
-          { name: 'Hydratants visage homme', slug: 'hydratants-visage-homme', keywords: 'men-face-cream,skincare', priceBase: 119, products: ['Hydratant Visage Homme 24H', 'Gel Matifiant Homme', 'Crème Réparatrice Homme'] },
-          { name: 'Anti-âge homme', slug: 'anti-age-homme', keywords: 'men-anti-aging,skincare', priceBase: 169, products: ['Soin Anti-Âge Homme', 'Crème Fermeté Homme', 'Sérum Rides Homme'] },
-          { name: 'Nettoyants visage homme', slug: 'nettoyants-visage-homme', keywords: 'men-face-wash,skincare', priceBase: 79, products: ['Gel Nettoyant Homme', 'Mousse Nettoyante Homme', 'Nettoyant Charbon Homme'] },
-          { name: 'Contour des yeux homme', slug: 'contour-yeux-homme', keywords: 'eye-cream,men-skincare', priceBase: 139, products: ['Roll-On Yeux Anti-Fatigue', 'Contour Yeux Homme', 'Soin Poches et Cernes'] },
-        ],
-      },
-      {
-        name: 'Cheveux homme',
-        subcategories: [
-          { name: 'Shampoings homme', slug: 'shampoings-homme', keywords: 'men-shampoo,haircare', priceBase: 75, products: ['Shampoing Homme Énergisant', 'Shampoing 2-en-1 Homme', 'Shampoing Doux Usage Fréquent'] },
-          { name: 'Anti-chute homme', slug: 'anti-chute-homme', keywords: 'hair-loss,men,haircare', priceBase: 169, products: ['Lotion Anti-Chute Homme', 'Complément Cheveux Homme', 'Sérum Densité Homme'] },
-          { name: 'Coiffants', slug: 'coiffants', keywords: 'hair-wax,men-styling', priceBase: 69, products: ['Cire Coiffante Mate', 'Gel Fixation Forte', 'Pâte Modelante Naturelle'] },
-          { name: 'Antipelliculaire', slug: 'antipelliculaire', keywords: 'anti-dandruff-shampoo,haircare', priceBase: 89, products: ['Shampoing Antipelliculaire', 'Lotion Cuir Chevelu', 'Shampoing Apaisant Pellicules'] },
-        ],
-      },
+      { name: 'Rasage', subcategories: [
+        { name: 'Mousses a raser', slug: 'mousses-a-raser', keywords: 'shaving-foam,men-grooming' },
+        { name: 'Apres-rasage', slug: 'apres-rasage', keywords: 'aftershave,men-skincare' },
+        { name: 'Rasoirs', slug: 'rasoirs', keywords: 'razor,men-grooming' },
+        { name: 'Soins barbe', slug: 'soins-barbe', keywords: 'beard-oil,beard-care' },
+      ] },
+      { name: 'Soins homme', subcategories: [
+        { name: 'Hydratants visage homme', slug: 'hydratants-visage-homme', keywords: 'men-face-cream,skincare' },
+        { name: 'Anti-age homme', slug: 'anti-age-homme', keywords: 'men-anti-aging,skincare' },
+        { name: 'Nettoyants visage homme', slug: 'nettoyants-visage-homme', keywords: 'men-face-wash,skincare' },
+        { name: 'Contour des yeux homme', slug: 'contour-yeux-homme', keywords: 'eye-cream,men-skincare' },
+      ] },
+      { name: 'Cheveux homme', subcategories: [
+        { name: 'Shampoings homme', slug: 'shampoings-homme', keywords: 'men-shampoo,haircare' },
+        { name: 'Anti-chute homme', slug: 'anti-chute-homme', keywords: 'hair-loss,men,haircare' },
+        { name: 'Coiffants', slug: 'coiffants', keywords: 'hair-wax,men-styling' },
+        { name: 'Antipelliculaire', slug: 'antipelliculaire', keywords: 'anti-dandruff-shampoo,haircare' },
+      ] },
     ],
   },
 ];
@@ -186,46 +141,201 @@ const seedAdmin = {
   role: 'admin',
 };
 
-const brands = [
-  'GoldPharma', 'Bioderma', 'La Roche-Posay', 'Avène', 'Mustela', 'Uriage',
-  'Ducray', 'Nuxe', 'SVR', 'Vichy', 'Noreva', 'Gilbert',
+const requestedBrands = [
+  'La Roche-Posay',
+  'CeraVe',
+  'Eucerin',
+  'The Ordinary',
+  'Neutrogena',
+  'Le Petit Marseillais',
+  'Mixa',
+  'Avene',
+  'Yves Rocher',
+  'Bioderma',
 ];
 
-const unsplashUrl = (keywords) =>
-  `https://source.unsplash.com/600x600/?${encodeURIComponent(keywords)}`;
+const brandLines = {
+  'La Roche-Posay': { hair: 'Kerium', face: 'Toleriane', body: 'Lipikar', baby: 'Lipikar Baby', health: 'Cicaplast', hygiene: 'Lipikar', protection: 'Anthelios', men: 'Toleriane Homme' },
+  CeraVe: { hair: 'Hydrating Care', face: 'Hydrating', body: 'Moisturising', baby: 'Baby Moisturising', health: 'Healing Care', hygiene: 'Hydrating Cleanser', protection: 'Healing Care', men: 'Facial Moisturising' },
+  Eucerin: { hair: 'DermoCapillaire', face: 'DermatoCLEAN', body: 'pH5', baby: 'Aquaphor Baby', health: 'Aquaphor', hygiene: 'pH5', protection: 'Aquaphor', men: 'Hyaluron-Filler Homme' },
+  'The Ordinary': { hair: 'Natural Moisturizing Factors', face: 'Niacinamide', body: 'Natural Moisturizing Factors', baby: 'Squalane', health: 'Barrier Support', hygiene: 'Glycolipid Cleanser', protection: 'Squalane Cleanser', men: 'Multi-Peptide' },
+  Neutrogena: { hair: 'T/Gel', face: 'Hydro Boost', body: 'Norwegian Formula', baby: 'Pure & Free Baby', health: 'Norwegian Formula', hygiene: 'Deep Clean', protection: 'Hydro Boost', men: 'Men Hydro Boost' },
+  'Le Petit Marseillais': { hair: 'Nutrition', face: 'Fraicheur de Provence', body: 'Extra Doux', baby: 'Douceur Bebe', health: 'Soin Douceur', hygiene: 'Extra Doux', protection: 'Douceur', men: 'Homme Cedre' },
+  Mixa: { hair: 'Nutrition Sensible', face: 'Anti-Secheresse', body: 'Intensif Peaux Seches', baby: 'Bebe', health: 'Cica-Reparation', hygiene: 'Surgras', protection: 'Cica', men: 'Soin Peaux Sensibles' },
+  Avene: { hair: 'Gentle Care', face: 'Cleanance', body: 'XeraCalm A.D', baby: 'Pediatril', health: 'Cicalfate+', hygiene: 'XeraCalm', protection: 'Cicalfate', men: 'Men' },
+  'Yves Rocher': { hair: 'Soin Vegetal Capillaire', face: 'Pure Menthe', body: 'Bain de Nature', baby: 'Pure Calendula', health: 'Botanical Care', hygiene: 'Bain de Nature', protection: 'Monoi', men: 'Homme Sensitive' },
+  Bioderma: { hair: 'Node', face: 'Sensibio', body: 'Atoderm', baby: 'ABCDerm', health: 'Cicabio', hygiene: 'Atoderm', protection: 'Photoderm', men: 'Sebium Homme' },
+};
 
-const productDescription = (productName, subCategoryName, categoryName) =>
-  `${productName} est un produit de parapharmacie pour ${subCategoryName.toLowerCase()}, sélectionné dans la catégorie ${categoryName}. Sa formule est pensée pour un usage quotidien, avec une texture agréable et un résultat fiable.`;
+const imageByFamilyAndBrand = {
+  hair: {
+    'La Roche-Posay': 'https://static.beautytocare.com/media/catalog/product/l/a/la-roche-posay-kerium-extra-gentle-physiological-shampoo-400ml.jpg',
+    CeraVe: 'https://static.beautytocare.com/media/catalog/product/c/e/cerave-hydrating-foaming-oil-cleanser-473ml.jpg',
+    Eucerin: 'https://static.beautytocare.com/media/catalog/product/e/u/eucerin-dermocapillaire-calming-urea-shampoo-250ml.jpg',
+    'The Ordinary': 'https://static.beautytocare.com/media/catalog/product/t/h/the-ordinary-natural-moisturizing-factors-ha-scalp-serum-60ml.jpg',
+    Neutrogena: 'https://static.beautytocare.com/media/catalog/product/n/e/neutrogena-t-gel-therapeutic-shampoo-250ml.jpg',
+    'Le Petit Marseillais': 'https://static.beautytocare.com/media/catalog/product/l/e/le-petit-marseillais-shampooing-nutrition-lait-de-karite-miel-250ml.jpg',
+    Mixa: 'https://static.beautytocare.com/media/catalog/product/m/i/mixa-intensive-nutrition-body-milk-400ml.jpg',
+    Avene: 'https://static.beautytocare.com/media/catalog/product/a/v/avene-gentle-shampoo-200ml.jpg',
+    'Yves Rocher': 'https://static.beautytocare.com/media/catalog/product/y/v/yves-rocher-gentle-shampoo-300ml.jpg',
+    Bioderma: 'https://static.beautytocare.com/media/catalog/product/b/i/bioderma-node-fluid-shampoo-400ml.jpg',
+  },
+  face: {
+    'La Roche-Posay': 'https://static.beautytocare.com/media/catalog/product/l/a/la-roche-posay-toleriane-dermo-cleanser-400ml.jpg',
+    CeraVe: 'https://static.beautytocare.com/media/catalog/product/c/e/cerave-hydrating-cleanser-normal-to-dry-skin-473ml.jpg',
+    Eucerin: 'https://static.beautytocare.com/media/catalog/product/e/u/eucerin-dermatoclean-hyaluron-cleansing-gel-200ml.jpg',
+    'The Ordinary': 'https://static.beautytocare.com/media/catalog/product/t/h/the-ordinary-niacinamide-10-zinc-1-30ml.jpg',
+    Neutrogena: 'https://static.beautytocare.com/media/catalog/product/n/e/neutrogena-hydro-boost-water-gel-50ml.jpg',
+    'Le Petit Marseillais': 'https://static.beautytocare.com/media/catalog/product/l/e/le-petit-marseillais-extra-doux-shower-cream-250ml.jpg',
+    Mixa: 'https://static.beautytocare.com/media/catalog/product/m/i/mixa-anti-dryness-rich-body-milk-400ml.jpg',
+    Avene: 'https://static.beautytocare.com/media/catalog/product/a/v/avene-cleanance-cleansing-gel-400ml.jpg',
+    'Yves Rocher': 'https://static.beautytocare.com/media/catalog/product/y/v/yves-rocher-pure-menthe-purifying-cleansing-gel-125ml.jpg',
+    Bioderma: 'https://static.beautytocare.com/media/catalog/product/b/i/bioderma-sensibio-h2o-micellar-water-500ml.jpg',
+  },
+  body: {
+    'La Roche-Posay': 'https://static.beautytocare.com/media/catalog/product/l/a/la-roche-posay-lipikar-lait-body-milk-750ml.jpg',
+    CeraVe: 'https://static.beautytocare.com/media/catalog/product/c/e/cerave-moisturising-cream-454g.jpg',
+    Eucerin: 'https://static.beautytocare.com/media/catalog/product/e/u/eucerin-ph5-lotion-400ml.jpg',
+    'The Ordinary': 'https://static.beautytocare.com/media/catalog/product/t/h/the-ordinary-natural-moisturizing-factors-ha-100ml.jpg',
+    Neutrogena: 'https://static.beautytocare.com/media/catalog/product/n/e/neutrogena-deep-moisture-body-lotion-400ml.jpg',
+    'Le Petit Marseillais': 'https://static.beautytocare.com/media/catalog/product/l/e/le-petit-marseillais-extra-doux-shower-cream-650ml.jpg',
+    Mixa: 'https://static.beautytocare.com/media/catalog/product/m/i/mixa-intensive-dry-skin-body-milk-400ml.jpg',
+    Avene: 'https://static.beautytocare.com/media/catalog/product/a/v/avene-xeracalm-a-d-lipid-replenishing-balm-400ml.jpg',
+    'Yves Rocher': 'https://static.beautytocare.com/media/catalog/product/y/v/yves-rocher-bain-de-nature-body-lotion-390ml.jpg',
+    Bioderma: 'https://static.beautytocare.com/media/catalog/product/b/i/bioderma-atoderm-cream-ultra-500ml.jpg',
+  },
+};
 
-const buildProducts = (category, subCategory, categoryDoc, subCategoryDoc, brandDocs) =>
-  subCategory.products.map((productName, index) => {
-    const price = subCategory.priceBase + index * 18;
-    const brand = brandDocs[(index + subCategory.slug.length) % brandDocs.length];
+const imageFallbackByFamily = {
+  baby: imageByFamilyAndBrand.body,
+  health: imageByFamilyAndBrand.body,
+  hygiene: imageByFamilyAndBrand.body,
+  protection: imageByFamilyAndBrand.face,
+  men: imageByFamilyAndBrand.face,
+};
+
+const productProfiles = {
+  shampoings: ['hair', 'Shampooing doux fortifiant', '200 ml', 95],
+  'apres-shampoings': ['hair', 'Apres-shampooing demelant nutrition', '200 ml', 105],
+  masques: ['hair', 'Masque reparateur nutrition intense', '200 ml', 145],
+  'soins-anti-chute': ['hair', 'Lotion anti-chute fortifiante', '100 ml', 249],
+  colorations: ['hair', 'Coloration soin sans ammoniaque', '1 kit', 119],
+  nettoyants: ['face', 'Gel nettoyant visage peaux sensibles', '400 ml', 139],
+  hydratants: ['face', 'Creme hydratante visage et corps', '50 ml', 155],
+  serums: ['face', 'Serum concentre eclat et hydratation', '30 ml', 219],
+  'anti-age': ['face', 'Creme anti-age fermete rides', '50 ml', 259],
+  'protection-solaire': ['protection', 'Fluide solaire invisible SPF50+', '50 ml', 175],
+  laits: ['body', 'Lait corps nourrissant peaux seches', '400 ml', 149],
+  huiles: ['body', 'Huile lavante relipidante', '400 ml', 169],
+  gommages: ['body', 'Gommage doux corps peau sensible', '200 ml', 135],
+  'mains-pieds': ['health', 'Creme mains et pieds reparatrice', '75 ml', 75],
+  minceur: ['body', 'Gel corps tonifiant silhouette', '200 ml', 199],
+  'change-bebe': ['baby', 'Creme change bebe protectrice', '100 ml', 85],
+  'toilette-bebe': ['baby', 'Gel lavant bebe corps et cheveux', '500 ml', 115],
+  'soins-peau-bebe': ['baby', 'Lait hydratant bebe peau sensible', '300 ml', 125],
+  'biberons-tetines': ['baby', 'Biberon anti-colique debit moyen', '260 ml', 99],
+  'nutrition-bebe': ['baby', 'Cereales bebe nutrition douce', '400 g', 79],
+  grossesse: ['health', 'Complexe grossesse vitamines et mineraux', '30 capsules', 159],
+  allaitement: ['health', 'Soin allaitement apaisant', '40 ml', 105],
+  'soins-vergetures': ['body', 'Creme vergetures elasticite', '150 ml', 169],
+  'complements-maman': ['health', 'Complement maman energie', '30 capsules', 149],
+  'securite-bebe': ['baby', 'Kit securite bebe maison', '1 kit', 129],
+  'repas-bebe': ['baby', 'Set repas bebe ergonomique', '1 kit', 119],
+  'sommeil-bebe': ['baby', 'Routine sommeil bebe apaisante', '125 ml', 105],
+  'hygiene-maman': ['hygiene', 'Soin hygiene intime maman', '250 ml', 89],
+  vitamines: ['health', 'Multivitamines vitalite', '30 comprimes', 129],
+  mineraux: ['health', 'Magnesium marin fatigue', '60 gelules', 139],
+  immunite: ['health', 'Complexe immunite vitamine C zinc', '30 comprimes', 149],
+  'sommeil-stress': ['health', 'Formule sommeil et stress', '30 comprimes', 119],
+  pansements: ['health', 'Pansements protecteurs assortis', '40 unites', 39],
+  desinfectants: ['health', 'Spray desinfectant antiseptique', '100 ml', 59],
+  'douleurs-musculaires': ['health', 'Gel musculaire apaisant', '100 ml', 89],
+  thermometres: ['health', 'Thermometre digital familial', '1 unite', 199],
+  tensiometres: ['health', 'Tensiometre bras automatique', '1 unite', 449],
+  glycemie: ['health', 'Kit glycemie lecteur et bandelettes', '1 kit', 249],
+  orthopedie: ['health', 'Support orthopedique maintien', '1 unite', 199],
+  aerosols: ['health', 'Nebuliseur aerosol familial', '1 unite', 599],
+  'gels-douche': ['hygiene', 'Gel douche surgras extra doux', '500 ml', 89],
+  savons: ['hygiene', 'Pain dermatologique surgras', '100 g', 49],
+  deodorants: ['hygiene', 'Deodorant douceur 48h', '50 ml', 79],
+  'hygiene-intime': ['hygiene', 'Soin lavant intime apaisant', '250 ml', 89],
+  dentifrices: ['hygiene', 'Dentifrice protection caries', '75 ml', 45],
+  'brosses-a-dents': ['hygiene', 'Brosse a dents souple', '1 unite', 39],
+  'bains-de-bouche': ['hygiene', 'Bain de bouche fraicheur', '500 ml', 69],
+  'fils-dentaires': ['hygiene', 'Fil dentaire menthe', '50 m', 35],
+  'masques-protection': ['protection', 'Masques de protection respiratoire', 'Boite x20', 59],
+  'gels-hydroalcooliques': ['hygiene', 'Gel hydroalcoolique mains', '250 ml', 45],
+  lingettes: ['hygiene', 'Lingettes nettoyantes dermatologiques', 'Pack x40', 49],
+  antiseptiques: ['health', 'Solution antiseptique cutanee', '125 ml', 55],
+  'mousses-a-raser': ['men', 'Mousse a raser anti-irritations', '200 ml', 89],
+  'apres-rasage': ['men', 'Baume apres-rasage apaisant', '75 ml', 119],
+  rasoirs: ['men', 'Rasoir precision lames confort', 'Pack x4', 129],
+  'soins-barbe': ['men', 'Huile de barbe nourrissante', '50 ml', 119],
+  'hydratants-visage-homme': ['men', 'Fluide hydratant homme', '50 ml', 149],
+  'anti-age-homme': ['men', 'Soin anti-age homme fatigue', '50 ml', 199],
+  'nettoyants-visage-homme': ['men', 'Nettoyant visage homme purifiant', '200 ml', 119],
+  'contour-yeux-homme': ['men', 'Contour des yeux homme anti-fatigue', '15 ml', 169],
+  'shampoings-homme': ['hair', 'Shampooing homme energisant', '400 ml', 135],
+  'anti-chute-homme': ['hair', 'Traitement anti-chute homme', '60 ml', 299],
+  coiffants: ['men', 'Gel coiffant fixation naturelle', '150 ml', 99],
+  antipelliculaire: ['hair', 'Shampooing antipelliculaire traitant', '390 ml', 139],
+};
+
+const descriptionByFamily = {
+  hair: 'Soin capillaire de parapharmacie formule pour nettoyer, renforcer la fibre et respecter le cuir chevelu sensible.',
+  face: 'Soin visage haute tolerance adapte aux routines dermocosmetiques quotidiennes, avec une texture confortable et non grasse.',
+  body: 'Soin corps nourrissant concu pour restaurer le confort cutane et aider la peau a rester souple au quotidien.',
+  baby: 'Produit bebe et maman pense pour les peaux fragiles, avec une formule douce et un format pratique pour la maison.',
+  health: 'Reference de parapharmacie utile au quotidien, selectionnee pour le suivi familial, le confort ou les premiers soins.',
+  hygiene: 'Produit d hygiene quotidienne a la formule douce, adapte aux peaux sensibles et aux usages repetes.',
+  protection: 'Produit de protection pratique pour les sorties, les routines solaires ou les gestes preventifs du quotidien.',
+  men: 'Soin homme pratique pour le rasage, la barbe ou le visage, avec une texture confortable et un fini net.',
+};
+
+const unsplashUrl = (keywords) => `https://source.unsplash.com/600x600/?${encodeURIComponent(keywords)}`;
+
+const getBrandsForSubCategory = (subCategoryIndex) => (
+  requestedBrands.filter((_, brandIndex) => brandIndex !== subCategoryIndex % requestedBrands.length).slice(0, 9)
+);
+
+const priceForProduct = (basePrice, brandIndex, subCategoryIndex) => (
+  basePrice + (brandIndex * 14) + ((subCategoryIndex % 4) * 7)
+);
+
+const buildProducts = (category, subCategory, categoryDoc, subCategoryDoc, brandDocs, subCategoryIndex) => {
+  const [family, productType, size, basePrice] = productProfiles[subCategory.slug] || ['hygiene', subCategory.name, '1 unite', 99];
+  const imageMap = imageByFamilyAndBrand[family] || imageFallbackByFamily[family] || imageByFamilyAndBrand.face;
+
+  return getBrandsForSubCategory(subCategoryIndex).map((brandName, brandIndex) => {
+    const brand = brandDocs.find((brandDoc) => brandDoc.name === brandName);
+    const line = brandLines[brandName]?.[family] || brandLines[brandName]?.face || 'Soin Expert';
+    const name = `${brandName} ${line} ${productType} ${size}`;
+    const price = priceForProduct(basePrice, brandIndex, subCategoryIndex);
+    const image = imageMap[brandName] || imageByFamilyAndBrand.face[brandName];
+    const hasPromo = (brandIndex + subCategoryIndex) % 3 === 0;
 
     return {
-      name: productName,
-      description: productDescription(productName, subCategory.name, category.name),
-      ingredients: 'Formule dermatologique, agents hydratants, actifs ciblés, parfum doux selon produit.',
+      name,
+      description: `${name} est un ${descriptionByFamily[family]} Il correspond au rayon ${category.name} / ${subCategory.name} et convient a une fiche produit de demonstration realiste.`,
+      ingredients: 'Formule inspiree des catalogues de parapharmacie, agents de confort, glycerine, actifs dermocosmetiques, parfum doux selon produit.',
       price,
-      originalPrice: index === 1 ? price + 25 : null,
+      originalPrice: hasPromo ? price + 25 : null,
       category: category.name,
       categories: [categoryDoc._id],
       subCategories: [subCategoryDoc._id],
-      brand: brand._id,
-      image: `${unsplashUrl(subCategory.keywords)}&sig=${slugify(productName)}`,
-      images: [
-        `${unsplashUrl(`${subCategory.keywords},product`)}&sig=${slugify(productName)}-1`,
-        `${unsplashUrl(`${subCategory.keywords},cosmetic`)}&sig=${slugify(productName)}-2`,
-      ],
-      stock: 24 + index * 17,
-      rating: Number((4.3 + index * 0.2).toFixed(1)),
-      numReviews: 18 + index * 21,
-      tags: [category.slug, subCategory.slug, slugify(subCategory.name)],
-      isFeatured: index === 0,
-      isNew: index === 2,
+      brand: brand?._id || null,
+      image,
+      images: [image],
+      stock: 12 + ((brandIndex + 1) * 5) + (subCategoryIndex % 8),
+      rating: Number((4.1 + (((brandIndex + subCategoryIndex) % 8) / 10)).toFixed(1)),
+      numReviews: 8 + ((brandIndex + 1) * 7) + (subCategoryIndex % 12),
+      tags: [category.slug, subCategory.slug, slugify(subCategory.name), slugify(brandName)],
+      isFeatured: brandIndex === 0,
+      isNew: brandIndex === 0 || (brandIndex + subCategoryIndex) % 7 === 0,
       isActive: true,
     };
   });
+};
 
 async function seed() {
   try {
@@ -241,7 +351,7 @@ async function seed() {
     console.log('Catalog collections cleared');
 
     const brandDocs = await Brand.insertMany(
-      brands.map((name) => ({
+      requestedBrands.map((name) => ({
         name,
         slug: slugify(name),
         description: `${name} - marque de parapharmacie et soins.`,
@@ -251,6 +361,7 @@ async function seed() {
 
     let productCount = 0;
     let subCategoryCount = 0;
+    let globalSubCategoryIndex = 0;
 
     for (const category of catalog) {
       const categoryDoc = await Category.create({
@@ -271,9 +382,10 @@ async function seed() {
           });
           subCategoryCount++;
 
-          const products = buildProducts(category, subCategory, categoryDoc, subCategoryDoc, brandDocs);
+          const products = buildProducts(category, subCategory, categoryDoc, subCategoryDoc, brandDocs, globalSubCategoryIndex);
           await Product.insertMany(products);
           productCount += products.length;
+          globalSubCategoryIndex++;
         }
       }
     }

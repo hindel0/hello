@@ -13,6 +13,7 @@ const productSchema = new mongoose.Schema({
   description: { type: String, default: '' },
   ingredients: { type: String, default: '' },
   price: { type: Number, required: true, min: 0 },
+  wholesalePrice: { type: Number, default: null, min: 0 },
   originalPrice: { type: Number, default: null },
   category: { type: String, default: '' },
   categories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Category' }],

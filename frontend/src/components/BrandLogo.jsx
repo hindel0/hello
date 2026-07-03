@@ -18,7 +18,7 @@ export default function BrandLogo({ compact = false, light = false, size = 'md',
       {!compact && (
         <div className="leading-none">
           <div className={`${titleSize} font-black tracking-tight ${light ? 'text-white' : 'text-gray-950'}`}>
-            <span className="text-[#b88900]">Gold</span><span className={light ? 'text-white' : 'text-gray-950'}>Pharma</span>
+            <span className="text-[#b88900]">Gold</span><span className={light ? 'text-white' : 'text-gray-950'}>Para</span>
           </div>
           <div className={`${subtitleSize} mt-1 font-semibold uppercase tracking-[0.34em] ${light ? 'text-[#d6b24c]' : 'text-gray-400'}`}>
             Sante & Beaute

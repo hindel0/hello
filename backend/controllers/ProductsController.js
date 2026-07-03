@@ -88,11 +88,11 @@ const buildProductPayload = async (body, files = null) => {
     if (payload.brand) assertValidObjectIds([payload.brand], 'Marque');
   }
 
-  ['price', 'originalPrice', 'stock', 'rating', 'numReviews'].forEach((field) => {
+  ['price', 'wholesalePrice', 'originalPrice', 'stock', 'rating', 'numReviews'].forEach((field) => {
     if (body[field] !== undefined) {
-      payload[field] = field === 'originalPrice' && isBlank(body[field])
+      payload[field] = ['originalPrice', 'wholesalePrice'].includes(field) && isBlank(body[field])
         ? null
-        : toNumber(body[field], field === 'originalPrice' ? null : undefined);
+        : toNumber(body[field], ['originalPrice', 'wholesalePrice'].includes(field) ? null : undefined);
     }
   });
 
@@ -312,4 +312,38 @@ const createReviews = async (req, res) => {
   }
 };
 
-module.exports = {getAllProduct, getProductById, createProduct , updateProduct, deleteProduct, createReviews };
+// GET /api/products/featured — public
+const getFeaturedProducts = async (req, res) => {
+  try {
+    const products = await Product.find({ isFeatured: true, isActive: true }).populate(productPopulate);
+    res.json({ products });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// PUT /api/products/:id/featured — admin only
+const toggleProductFeatured = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) return res.status(404).json({ message: 'Produit non trouvé' });
+
+    product.isFeatured = req.body.isFeatured !== undefined ? toBoolean(req.body.isFeatured) : !product.isFeatured;
+    await product.save();
+
+    res.json({ product });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+module.exports = {
+  getAllProduct,
+  getProductById,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  createReviews,
+  getFeaturedProducts,
+  toggleProductFeatured,
+};

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import SearchIcon from '@mui/icons-material/Search';
 import TuneIcon from '@mui/icons-material/Tune';
 import CloseIcon from '@mui/icons-material/Close';
@@ -7,12 +7,13 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import ProductCard from '../components/ProductCard';
 import ProductImage from '../components/ProductImage';
 import { useProducts } from '../context/ProductContext';
+import { itemPath } from '../data/taxonomy';
 
 const categories = [
-  { label: 'Soins & Beaute', slug: 'soins-et-beaute' },
-  { label: 'Bebe & Maman', slug: 'bebe-et-maman' },
-  { label: 'Sante', slug: 'sante' },
-  { label: 'Hygiene', slug: 'hygiene' },
+  { label: 'Soins & Beauté', slug: 'soins-et-beaute' },
+  { label: 'Bébé & Maman', slug: 'bebe-et-maman' },
+  { label: 'Santé', slug: 'sante' },
+  { label: 'Hygiène', slug: 'hygiene' },
   { label: 'Homme', slug: 'homme' },
 ];
 
@@ -21,55 +22,55 @@ const subCategoryLabels = {
   visage: 'Visage',
   corps: 'Corps',
   shampoings: 'Shampoings',
-  'apres-shampoings': 'Apres-shampoings',
+  'apres-shampoings': 'Après-shampoings',
   masques: 'Masques',
   'soins-anti-chute': 'Soins anti-chute',
   colorations: 'Colorations',
   nettoyants: 'Nettoyants',
   hydratants: 'Hydratants',
-  serums: 'Serums',
-  'anti-age': 'Anti-age',
+  serums: 'Sérums',
+  'anti-age': 'Anti-âge',
   'protection-solaire': 'Protection solaire',
-  bebe: 'Bebe',
+  bebe: 'Bébé',
   maman: 'Maman',
   accessoires: 'Accessoires',
-  'change-bebe': 'Change bebe',
-  'toilette-bebe': 'Toilette bebe',
-  'soins-peau-bebe': 'Soins peau bebe',
-  'biberons-tetines': 'Biberons et tetines',
-  'nutrition-bebe': 'Nutrition bebe',
+  'change-bebe': 'Change bébé',
+  'toilette-bebe': 'Toilette bébé',
+  'soins-peau-bebe': 'Soins peau bébé',
+  'biberons-tetines': 'Biberons et tétines',
+  'nutrition-bebe': 'Nutrition bébé',
   grossesse: 'Grossesse',
   allaitement: 'Allaitement',
   'soins-vergetures': 'Soins vergetures',
-  'complements-maman': 'Complements maman',
-  'securite-bebe': 'Securite bebe',
-  'repas-bebe': 'Repas bebe',
-  'sommeil-bebe': 'Sommeil bebe',
-  'hygiene-maman': 'Hygiene maman',
-  'bien-etre': 'Bien-etre',
+  'complements-maman': 'Compléments maman',
+  'securite-bebe': 'Sécurité bébé',
+  'repas-bebe': 'Repas bébé',
+  'sommeil-bebe': 'Sommeil bébé',
+  'hygiene-maman': 'Hygiène maman',
+  'bien-etre': 'Bien-être',
   'premiers-soins': 'Premiers soins',
-  'materiel-medical': 'Materiel medical',
+  'materiel-medical': 'Matériel médical',
   vitamines: 'Vitamines',
-  mineraux: 'Mineraux',
-  immunite: 'Immunite',
+  mineraux: 'Minéraux',
+  immunite: 'Immunité',
   'sommeil-stress': 'Sommeil et stress',
   pansements: 'Pansements',
-  desinfectants: 'Desinfectants',
+  desinfectants: 'Désinfectants',
   'douleurs-musculaires': 'Douleurs musculaires',
-  thermometres: 'Thermometres',
-  tensiometres: 'Tensiometres',
-  glycemie: 'Glycemie',
-  orthopedie: 'Orthopedie',
-  aerosols: 'Aerosols',
-  'hygiene-quotidienne': 'Hygiene quotidienne',
+  thermometres: 'Thermomètres',
+  tensiometres: 'Tensiomètres',
+  glycemie: 'Glycémie',
+  orthopedie: 'Orthopédie',
+  aerosols: 'Aérosols',
+  'hygiene-quotidienne': 'Hygiène quotidienne',
   'bucco-dentaire': 'Bucco-dentaire',
   protection: 'Protection',
   'gels-douche': 'Gels douche',
   savons: 'Savons',
-  deodorants: 'Deodorants',
-  'hygiene-intime': 'Hygiene intime',
+  deodorants: 'Déodorants',
+  'hygiene-intime': 'Hygiène intime',
   dentifrices: 'Dentifrices',
-  'brosses-a-dents': 'Brosses a dents',
+  'brosses-a-dents': 'Brosses à dents',
   'bains-de-bouche': 'Bains de bouche',
   'fils-dentaires': 'Fils dentaires',
   'masques-protection': 'Masques',
@@ -79,12 +80,12 @@ const subCategoryLabels = {
   rasage: 'Rasage',
   'soins-homme': 'Soins homme',
   'cheveux-homme': 'Cheveux homme',
-  'mousses-a-raser': 'Mousses a raser',
-  'apres-rasage': 'Apres-rasage',
+  'mousses-a-raser': 'Mousses à raser',
+  'apres-rasage': 'Après-rasage',
   rasoirs: 'Rasoirs',
   'soins-barbe': 'Soins barbe',
   'hydratants-visage-homme': 'Hydratants visage',
-  'anti-age-homme': 'Anti-age homme',
+  'anti-age-homme': 'Anti-âge homme',
   'nettoyants-visage-homme': 'Nettoyants visage',
   'contour-yeux-homme': 'Contour des yeux',
   'shampoings-homme': 'Shampoings homme',
@@ -113,9 +114,9 @@ const subCategoryGroups = {
 
 const sortOptions = [
   { label: 'Populaire', value: 'popular' },
-  { label: 'Nouveautes', value: 'newest' },
+  { label: 'Nouveautés', value: 'newest' },
   { label: 'Prix croissant', value: 'price_asc' },
-  { label: 'Prix decroissant', value: 'price_desc' },
+  { label: 'Prix décroissant', value: 'price_desc' },
   { label: 'Meilleures notes', value: 'rating' },
 ];
 
@@ -141,6 +142,13 @@ const relationSlugs = (value) => {
     .filter(Boolean);
 };
 
+const relationText = (value) => {
+  if (!value) return '';
+  if (Array.isArray(value)) return value.map(relationText).join(' ');
+  if (typeof value === 'object') return [value.name, value.slug, value.label].filter(Boolean).join(' ');
+  return String(value);
+};
+
 const productCategorySlugs = (product = {}) => [
   ...relationSlugs(product.categories),
   ...relationSlugs(product.category),
@@ -162,7 +170,6 @@ export default function Products() {
   const categoryParam = searchParams.get('category') || '';
   const subCategoryParam = searchParams.get('subCategory') || '';
   const searchParam = searchParams.get('search') || '';
-
   const search = searchParam;
   const [sort, setSort] = useState('popular');
   const [priceRange, setPriceRange] = useState([0, 500]);
@@ -180,13 +187,21 @@ export default function Products() {
   }, [subCategoryParam]);
 
   const filteredProducts = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
+    const searchWords = search.toLowerCase().split(' ').filter((word) => word.trim() !== '');
 
     const nextProducts = products.filter((product) => {
-      const productTitle = (product.title || product.name || '').toLowerCase();
-      const brandName = typeof product.brand === 'object' ? product.brand?.name || '' : product.brand || '';
-      const productBrand = brandName.toLowerCase();
-      const matchesSearch = !normalizedSearch || productTitle.includes(normalizedSearch) || productBrand.includes(normalizedSearch);
+      const productName = relationText(product.name || product.title).toLowerCase();
+      const productBrand = relationText(product.brand).toLowerCase();
+      const productCategory = relationText(product.category || product.categories).toLowerCase();
+      const productSubCategory = relationText(
+        product.subcategory || product.subCategory || product.subCategories,
+      ).toLowerCase();
+      const matchesSearch = !searchWords.length || searchWords.every((word) => (
+        productName.includes(word)
+        || productBrand.includes(word)
+        || productCategory.includes(word)
+        || productSubCategory.includes(word)
+      ));
       const productCategories = productCategorySlugs(product);
       const matchesCategory = !categoryParam || productCategories.includes(categoryParam);
       const allowedSubCategories = subCategoryGroups[subCategoryParam] || [subCategoryParam];
@@ -240,12 +255,6 @@ export default function Products() {
     setSearchParams(nextParams);
   };
 
-  const handleSubCategoryFilter = (slug) => {
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set('subCategory', slug);
-    setSearchParams(nextParams);
-  };
-
   const handleSearchChange = (value) => {
     const nextParams = new URLSearchParams(searchParams);
     if (value) nextParams.set('search', value);
@@ -260,11 +269,11 @@ export default function Products() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/40">
-      <div className="border-b border-gray-100 bg-white">
+    <div className="shop-shell min-h-screen">
+      <div className="page-hero">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <h1 className="mb-4 text-2xl font-black text-gray-900 md:text-3xl">Nos Produits</h1>
-          <div className="flex gap-3">
+          <div className="flex min-w-0 gap-2 sm:gap-3">
             <div className="relative flex-1">
               <SearchIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
@@ -272,7 +281,7 @@ export default function Products() {
                 value={search}
                 onChange={(event) => handleSearchChange(event.target.value)}
                 placeholder="Rechercher un produit, marque..."
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-10 pr-4 text-sm transition-all focus:border-green-400 focus:outline-none focus:ring-2 focus:ring-green-500/30"
+                className="premium-input w-full rounded-2xl border py-3 pl-10 pr-4 text-sm transition-all focus:outline-none"
               />
               {search && (
                 <button type="button" onClick={() => handleSearchChange('')} className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -283,7 +292,7 @@ export default function Products() {
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition-all ${showFilters ? 'border-green-600 bg-green-600 text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-green-300'}`}
+              className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-3 text-sm font-medium transition-all sm:px-4 ${showFilters ? 'active-chip border-transparent' : 'soft-chip'}`}
             >
               <TuneIcon sx={{ fontSize: 16 }} /> Filtres
             </button>
@@ -293,7 +302,7 @@ export default function Products() {
             <button
               type="button"
               onClick={() => handleCategoryFilter(null)}
-              className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-all ${!categoryParam ? 'bg-green-600 text-white shadow-md shadow-green-200' : 'border border-gray-200 bg-white text-gray-600 hover:border-green-300 hover:text-green-700'}`}
+              className={`whitespace-nowrap rounded-2xl px-4 py-2 text-sm font-medium transition-all ${!categoryParam ? 'active-chip' : 'soft-chip'}`}
             >
               Tous
             </button>
@@ -302,7 +311,7 @@ export default function Products() {
                 key={category.slug}
                 type="button"
                 onClick={() => handleCategoryFilter(category)}
-                className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium transition-all ${categoryParam === category.slug ? 'bg-green-600 text-white shadow-md shadow-green-200' : 'border border-gray-200 bg-white text-gray-600 hover:border-green-300 hover:text-green-700'}`}
+                className={`whitespace-nowrap rounded-2xl px-4 py-2 text-sm font-medium transition-all ${categoryParam === category.slug ? 'active-chip' : 'soft-chip'}`}
               >
                 {category.label}
               </button>
@@ -319,7 +328,7 @@ export default function Products() {
           {visibleSubCategories.length > 0 && (
             <div className="mt-5">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-black uppercase tracking-[0.18em] text-[#9a7400]">Sous-categories</h2>
+                <h2 className="text-sm font-black uppercase tracking-[0.18em] text-[#0f8a6a]">Sous-catégories</h2>
                 {subCategoryParam && (
                   <button
                     type="button"
@@ -336,25 +345,24 @@ export default function Products() {
               </div>
               <div className="scrollbar-hide flex gap-3 overflow-x-auto pb-2">
                 {visibleSubCategories.map((subCategory) => (
-                  <button
+                  <Link
                     key={subCategory.slug}
-                    type="button"
-                    onClick={() => handleSubCategoryFilter(subCategory.slug)}
-                    className={`w-[230px] shrink-0 overflow-hidden rounded-2xl border bg-white text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#d6b24c] hover:shadow-md ${subCategoryParam === subCategory.slug ? 'border-green-600 ring-2 ring-green-100' : 'border-gray-100'}`}
+                    to={itemPath(categoryParam, subCategory.slug)}
+                    className={`w-[230px] shrink-0 overflow-hidden rounded-2xl border bg-white text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#21a67a] hover:shadow-md ${subCategoryParam === subCategory.slug ? 'border-[#21a67a] ring-2 ring-green-100' : 'border-pink-100'}`}
                   >
-                    <div className="grid h-24 grid-cols-4 bg-[#fffdfa]">
+                    <div className="grid h-24 grid-cols-4 bg-[#fff7fb]">
                       {subCategory.products.map((product) => (
                         <ProductImage key={product._id} product={product} compact className="h-full border-r border-white last:border-r-0" />
                       ))}
                       {Array.from({ length: Math.max(0, 4 - subCategory.products.length) }).map((_, index) => (
-                        <div key={`empty-${subCategory.slug}-${index}`} className="h-full border-r border-white bg-gradient-to-br from-[#fffdfa] to-[#f2ead7] last:border-r-0" />
+                        <div key={`empty-${subCategory.slug}-${index}`} className="h-full border-r border-white bg-gradient-to-br from-white to-[#effaf4] last:border-r-0" />
                       ))}
                     </div>
                     <div className="p-3">
                       <p className="line-clamp-1 text-sm font-black text-gray-950">{subCategory.label}</p>
                       <p className="mt-0.5 text-xs font-semibold text-gray-400">{subCategory.count} produits</p>
                     </div>
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -363,10 +371,10 @@ export default function Products() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex gap-6">
+        <div className="flex flex-col gap-6 lg:flex-row">
           {showFilters && (
-            <aside className="w-64 shrink-0">
-              <div className="shadow-card sticky top-24 space-y-6 rounded-2xl border border-gray-100 bg-white p-5">
+            <aside className="w-full shrink-0 lg:w-64">
+              <div className="premium-panel space-y-6 rounded-2xl p-5 lg:sticky lg:top-24">
                 <h3 className="font-bold text-gray-900">Filtres</h3>
                 <div>
                   <p className="mb-3 text-sm font-semibold text-gray-700">Prix (MAD)</p>
@@ -375,14 +383,14 @@ export default function Products() {
                       type="number"
                       value={priceRange[0]}
                       onChange={(event) => setPriceRange([Number(event.target.value), priceRange[1]])}
-                      className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:border-green-400 focus:outline-none"
+                      className="premium-input w-full rounded-2xl border px-3 py-2 text-sm focus:outline-none"
                     />
                     <span className="text-sm text-gray-400">-</span>
                     <input
                       type="number"
                       value={priceRange[1]}
                       onChange={(event) => setPriceRange([priceRange[0], Number(event.target.value)])}
-                      className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm focus:border-green-400 focus:outline-none"
+                      className="premium-input w-full rounded-2xl border px-3 py-2 text-sm focus:outline-none"
                     />
                   </div>
                 </div>
@@ -395,21 +403,21 @@ export default function Products() {
                   </span>
                   <span className="text-sm font-medium text-gray-700">En stock seulement</span>
                 </label>
-                <button type="button" onClick={resetFilters} className="w-full rounded-xl py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-50">
-                  Reinitialiser les filtres
+                <button type="button" onClick={resetFilters} className="w-full rounded-2xl py-2 text-sm font-medium text-red-500 transition-colors hover:bg-red-50">
+                  Réinitialiser les filtres
                 </button>
               </div>
             </aside>
           )}
 
           <div className="min-w-0 flex-1">
-            <div className="mb-6 flex items-center justify-between">
-              <p className="text-sm text-gray-500"><span className="font-semibold text-gray-900">{filteredProducts.length}</span> produits trouves</p>
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-gray-500"><span className="font-semibold text-gray-900">{filteredProducts.length}</span> produits trouvés</p>
               <div className="relative">
                 <select
                   value={sort}
                   onChange={(event) => setSort(event.target.value)}
-                  className="cursor-pointer appearance-none rounded-xl border border-gray-200 bg-white py-2 pl-3 pr-8 text-sm text-gray-700 focus:border-green-400 focus:outline-none"
+                  className="premium-input cursor-pointer appearance-none rounded-2xl border py-2 pl-3 pr-8 text-sm text-gray-700 focus:outline-none"
                 >
                   {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
@@ -420,12 +428,12 @@ export default function Products() {
             {filteredProducts.length === 0 ? (
               <div className="py-20 text-center">
                 <div className="mb-4 text-6xl">?</div>
-                <h3 className="mb-2 text-xl font-bold text-gray-900">Aucun produit trouve</h3>
+                <h3 className="mb-2 text-xl font-bold text-gray-900">Aucun produit trouvé</h3>
                 <p className="mb-6 text-gray-500">Essayez de modifier vos filtres.</p>
-                <button type="button" onClick={resetFilters} className="rounded-xl bg-green-600 px-5 py-2.5 font-semibold text-white hover:bg-green-700">Reinitialiser</button>
+                <button type="button" onClick={resetFilters} className="luxury-button rounded-2xl px-5 py-2.5 font-semibold text-white">Réinitialiser</button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredProducts.map((product) => <ProductCard key={product._id} product={product} />)}
               </div>
             )}

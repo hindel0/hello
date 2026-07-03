@@ -7,6 +7,9 @@ const protect = require('../middleware/auth');
 const signToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '7d' });
 
+const generateTemporaryPassword = () =>
+  `Pro-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
   try {
@@ -22,6 +25,43 @@ router.post('/register', async (req, res) => {
     const token = signToken(user._id);
 
     res.status(201).json({ token, user });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// POST /api/auth/register-business
+router.post('/register-business', async (req, res) => {
+  try {
+    const { pharmacyName, iceNumber, city, professionalPhone, email } = req.body;
+    if (!pharmacyName || !iceNumber || !city || !professionalPhone || !email) {
+      return res.status(400).json({ message: 'Tous les champs professionnels sont requis' });
+    }
+
+    const existing = await User.findOne({ email });
+    if (existing) {
+      return res.status(409).json({ message: 'Cet email est deja utilise' });
+    }
+
+    const user = await User.create({
+      name: pharmacyName,
+      email,
+      password: generateTemporaryPassword(),
+      phone: professionalPhone,
+      business: {
+        isProfessional: true,
+        isVerified: false,
+        pharmacyName,
+        iceNumber,
+        city,
+        professionalPhone,
+      },
+    });
+
+    res.status(201).json({
+      message: 'Demande professionnelle recue',
+      user,
+    });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

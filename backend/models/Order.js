@@ -23,9 +23,10 @@ const orderSchema = new mongoose.Schema({
   paymentStatus: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
   status: {
     type: String,
-    enum: ['pending', 'processing', 'shipped', 'delivered', 'cancelled'],
+    enum: ['pending', 'processing', 'ready_to_ship', 'shipped', 'delivered', 'cancelled'],
     default: 'pending',
   },
+  trackingNumber: { type: String, default: '' },
   subtotal: { type: Number, required: true },
   shippingCost: { type: Number, default: 0 },
   total: { type: Number, required: true },

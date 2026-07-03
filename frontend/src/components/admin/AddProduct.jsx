@@ -12,6 +12,7 @@ const EMPTY_PRODUCT = {
   description: '',
   ingredients: '',
   price: 0,
+  wholesalePrice: null,
   originalPrice: null,
   category: '',
   categories: [],
@@ -34,6 +35,7 @@ const PRODUCT_FORM_KEYS = [
   'description',
   'ingredients',
   'price',
+  'wholesalePrice',
   'originalPrice',
   'category',
   'categories',
@@ -47,7 +49,11 @@ const PRODUCT_FORM_KEYS = [
   'isFeatured',
   'isActive',
 ];
-const relationId = (value) => (typeof value === 'object' && value?._id ? value._id : value || '');
+const relationId = (value) => {
+  if (!value) return '';
+  if (typeof value === 'object') return String(value._id ?? value);
+  return String(value);
+};
 
 function normalizeProduct(item) {
   if (!item) return EMPTY_PRODUCT;
@@ -62,6 +68,7 @@ function normalizeProduct(item) {
     subCategories,
     brand: relationId(item.brand),
     originalPrice: item.originalPrice ?? null,
+    wholesalePrice: item.wholesalePrice ?? null,
     tags: Array.isArray(item.tags) ? item.tags : [],
     images: Array.isArray(item.images) ? item.images : [],
   };
@@ -114,6 +121,8 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
   const [brands, setBrands] = useState([]);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [loadingSubCategories, setLoadingSubCategories] = useState(false);
   const [mainImageFile, setMainImageFile] = useState(null);
   const [mainImagePreview, setMainImagePreview] = useState(initialProduct.image || '');
   const [galleryFiles, setGalleryFiles] = useState([]);
@@ -124,27 +133,68 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
   const selectedCategory = product.categories[0] || '';
   const selectedSubCategory = product.subCategories[0] || '';
 
+  // 1. Charger categories + marques au montage du composant
   useEffect(() => {
-    if (!showModal) return;
-    Promise.all([
-      api.get('/categories?limit=500&status=active'),
-      api.get('/subcategories?limit=500&status=active'),
-      api.get('/brands?limit=500&status=active'),
-    ])
-      .then(([categoryRes, subCategoryRes, brandRes]) => {
-        setCategories(categoryRes.data?.categories || []);
-        setSubCategories(subCategoryRes.data?.subCategories || []);
-        setBrands(brandRes.data?.brands || []);
-      })
-      .catch(() => toast.error('Erreur lors du chargement des categories et marques'));
-  }, [showModal]);
+    let cancelled = false;
 
-  const availableSubCategories = useMemo(() => {
-    if (!selectedCategory) return [];
-    return subCategories.filter((subCategory) => relationId(subCategory.categoryId || subCategory.category) === selectedCategory);
-  }, [selectedCategory, subCategories]);
+    const loadCatalog = async () => {
+      setLoadingCatalog(true);
+      try {
+        const [categoryRes, brandRes] = await Promise.all([
+          api.get('/categories', { params: { limit: 500, status: 'active' } }),
+          api.get('/brands', { params: { limit: 500, status: 'active' } }),
+        ]);
+        if (cancelled) return;
+        setCategories(categoryRes.data?.categories || []);
+        setBrands(brandRes.data?.brands || []);
+      } catch {
+        if (!cancelled) toast.error('Erreur lors du chargement des categories et marques');
+      } finally {
+        if (!cancelled) setLoadingCatalog(false);
+      }
+    };
+
+    loadCatalog();
+    return () => { cancelled = true; };
+  }, []);
+
+  // 2. Charger les sous-categories des qu'une categorie parente est selectionnee
+  useEffect(() => {
+    if (!selectedCategory) {
+      setSubCategories([]);
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    const loadSubCategories = async () => {
+      setLoadingSubCategories(true);
+      try {
+        const { data } = await api.get('/subcategories', {
+          params: { categoryId: selectedCategory, limit: 500, status: 'active' },
+        });
+        if (!cancelled) setSubCategories(data?.subCategories || []);
+      } catch {
+        if (!cancelled) toast.error('Erreur lors du chargement des sous-categories');
+      } finally {
+        if (!cancelled) setLoadingSubCategories(false);
+      }
+    };
+
+    loadSubCategories();
+    return () => { cancelled = true; };
+  }, [selectedCategory]);
+
+  useEffect(() => {
+    if (productToEdit) {
+      setShowModal(true);
+      setProduct(normalizeProduct(productToEdit));
+      setMainImagePreview(productToEdit.image || '');
+    }
+  }, [productToEdit]);
 
   const availableBrands = useMemo(() => {
+    if (!selectedCategory) return [];
     return brands.filter((brand) => {
       const brandCategory = relationId(brand.categoryId || brand.category);
       const brandSubCategory = relationId(brand.subCategoryId || brand.subCategory);
@@ -158,7 +208,7 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
     const { name, value, type, checked } = event.target;
     if (type === 'checkbox') {
       setProduct((current) => ({ ...current, [name]: checked }));
-    } else if (['price', 'originalPrice', 'stock', 'rating', 'numReviews'].includes(name)) {
+    } else if (['price', 'wholesalePrice', 'originalPrice', 'stock', 'rating', 'numReviews'].includes(name)) {
       setProduct((current) => ({ ...current, [name]: value === '' ? null : Number(value) }));
     } else if (name === 'tags') {
       setProduct((current) => ({ ...current, tags: value.split(',').map((tag) => tag.trim()).filter(Boolean) }));
@@ -213,8 +263,10 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
     PRODUCT_FORM_KEYS.forEach((key) => {
       const value = product[key];
       if (Array.isArray(value)) {
-        value.forEach((item) => formData.append(key, item));
-      } else if (value !== null && value !== undefined) {
+        value.filter(Boolean).forEach((item) => formData.append(key, item));
+      } else if (['brand', 'wholesalePrice', 'originalPrice'].includes(key) && (value === '' || value === null || value === undefined)) {
+        formData.append(key, '');
+      } else if (value !== null && value !== undefined && value !== '') {
         formData.append(key, value);
       }
     });
@@ -312,32 +364,74 @@ const AddProduct = ({ onCreated, productToEdit = null, onClose }) => {
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-gray-700">Categorie *</label>
-                    <select value={selectedCategory} onChange={handleCategoryChange} required className={inputClass}>
-                      <option value="">Categorie</option>
-                      {categories.map((category) => <option key={category._id} value={category._id}>{category.name}</option>)}
+                    <select
+                      value={selectedCategory}
+                      onChange={handleCategoryChange}
+                      required
+                      disabled={loadingCatalog}
+                      className={inputClass}
+                    >
+                      <option value="">{loadingCatalog ? 'Chargement...' : 'Choisir une categorie'}</option>
+                      {categories.map((category) => (
+                        <option key={category._id} value={category._id}>{category.name}</option>
+                      ))}
                     </select>
                   </div>
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-gray-700">Sous-categorie *</label>
-                    <select value={selectedSubCategory} onChange={handleSubCategoryChange} required className={inputClass} disabled={!selectedCategory}>
-                      <option value="">{selectedCategory ? 'Sous-categorie' : 'Choisir le parent'}</option>
-                      {availableSubCategories.map((subCategory) => <option key={subCategory._id} value={subCategory._id}>{subCategory.name}</option>)}
+                    <select
+                      value={selectedSubCategory}
+                      onChange={handleSubCategoryChange}
+                      required
+                      className={inputClass}
+                      disabled={!selectedCategory || loadingSubCategories}
+                    >
+                      <option value="">
+                        {!selectedCategory
+                          ? 'Choisir une categorie d abord'
+                          : loadingSubCategories
+                            ? 'Chargement...'
+                            : subCategories.length === 0
+                              ? 'Aucune sous-categorie'
+                              : 'Choisir une sous-categorie'}
+                      </option>
+                      {subCategories.map((subCategory) => (
+                        <option key={subCategory._id} value={subCategory._id}>{subCategory.name}</option>
+                      ))}
                     </select>
                   </div>
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-gray-700">Marque</label>
-                    <select name="brand" value={product.brand} onChange={handleChange} className={inputClass} disabled={!selectedCategory}>
-                      <option value="">{selectedCategory ? 'Marque liee' : 'Choisir le parent'}</option>
-                      {availableBrands.map((brand) => <option key={brand._id} value={brand._id}>{brand.name}</option>)}
+                    <select
+                      name="brand"
+                      value={product.brand}
+                      onChange={handleChange}
+                      className={inputClass}
+                      disabled={!selectedCategory || loadingCatalog}
+                    >
+                      <option value="">
+                        {!selectedCategory
+                          ? 'Choisir une categorie d abord'
+                          : availableBrands.length === 0
+                            ? 'Aucune marque disponible'
+                            : 'Choisir une marque (optionnel)'}
+                      </option>
+                      {availableBrands.map((brand) => (
+                        <option key={brand._id} value={brand._id}>{brand.name}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-gray-700">Prix (MAD) *</label>
                   <input type="number" name="price" value={product.price} onChange={handleChange} required min="0" step="0.01" className={inputClass} />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-gray-700">Prix grossiste</label>
+                  <input type="number" name="wholesalePrice" value={product.wholesalePrice ?? ''} onChange={handleChange} min="0" step="0.01" placeholder="B2B" className={inputClass} />
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-gray-700">Prix original</label>

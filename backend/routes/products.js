@@ -5,11 +5,17 @@ const protect = require('../middleware/auth');
 const adminOnly = require('../middleware/admin');
 const { upload } = require('../middleware/upload');
 
-const {getAllProduct, getProductById, createProduct , updateProduct, deleteProduct, createReviews } = require('../controllers/ProductsController')
+const {
+  getAllProduct, getProductById, createProduct, updateProduct, deleteProduct, createReviews,
+  getFeaturedProducts, toggleProductFeatured
+} = require('../controllers/ProductsController');
 
 
 // GET /api/products — public, with search/filter/sort/pagination
 router.get('/', getAllProduct);
+
+// GET /api/products/featured — public
+router.get('/featured', getFeaturedProducts);
 
 // GET /api/products/:id
 router.get('/:id', getProductById);
@@ -40,6 +46,9 @@ router.put(
 
 // DELETE /api/products/:id — admin only
 router.delete('/:id', protect, adminOnly, deleteProduct);
+
+// PUT /api/products/:id/featured — admin only
+router.put('/:id/featured', protect, adminOnly, toggleProductFeatured);
 
 // POST /api/products/:id/reviews — authenticated
 router.post('/:id/reviews', protect, createReviews);

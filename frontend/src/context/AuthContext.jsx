@@ -66,6 +66,11 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const registerBusiness = async (businessForm) => {
+    const { data } = await api.post('/auth/register-business', businessForm);
+    return data;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -74,6 +79,7 @@ export const AuthProvider = ({ children }) => {
         loading,
         login,
         register,
+        registerBusiness,
         logout,
         fetchMe,
         isAdmin: user?.role === 'admin',

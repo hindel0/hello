@@ -433,7 +433,7 @@ export default function TaxonomyManager({ type }) {
                 <tr key={item._id} className="hover:bg-gray-50">
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <ImagePreview src={item[config.imageField]} label={item.name} />
+                      {type === 'brands' && <ImagePreview src={item[config.imageField]} label={item.name} />}
                       <div>
                         <p className="font-semibold text-gray-900">{item.name}</p>
                         {type === 'brands' && item.description && <p className="max-w-xs truncate text-xs text-gray-400">{item.description}</p>}

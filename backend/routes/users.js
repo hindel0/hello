@@ -39,8 +39,13 @@ router.put('/:id/role', protect, adminOnly, async (req, res) => {
 // DELETE /api/users/:id — admin
 router.delete('/:id', protect, adminOnly, async (req, res) => {
   try {
-    await User.findByIdAndUpdate(req.params.id, { isActive: false });
-    res.json({ message: 'Utilisateur désactivé' });
+    // Example: to deactivate instead of permanently deleting, you could do:
+    // await User.findByIdAndUpdate(req.params.id, { isActive: false });
+    const user = await User.findByIdAndDelete(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: 'Utilisateur non trouvé' });
+    }
+    res.json({ message: 'Utilisateur supprimé avec succès' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

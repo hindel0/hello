@@ -41,24 +41,20 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex">
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-green-600 to-green-800 flex-col justify-center items-center p-12 relative overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-20 left-20 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-20 right-20 w-80 h-80 bg-green-500/20 rounded-full blur-3xl" />
-        </div>
+      <div className="luxury-surface relative hidden overflow-hidden lg:flex lg:w-1/2 flex-col items-center justify-center p-12">
         <div className="relative z-10 text-center">
           <BrandLogo size="lg" light className="mb-8 justify-center" />
-          <h2 className="sr-only">GoldPharma</h2>
+          <h2 className="sr-only">GoldPara</h2>
           <p className="text-green-100 text-lg mb-8">Votre santé, notre priorité.</p>
           <div className="grid grid-cols-2 gap-4 max-w-sm">
             {['50K+ Clients', '1,200+ Produits', 'Livraison 24h', '100% Sécurisé'].map(s => (
-              <div key={s} className="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-white text-sm font-semibold text-center">{s}</div>
+              <div key={s} className="rounded-2xl border border-white/15 bg-white/10 p-3 text-center text-sm font-semibold text-white backdrop-blur-sm">{s}</div>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-6 bg-white">
+      <div className="shop-shell flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-md">
           <div className="mb-8">
             <Link to="/" className="flex items-center gap-2 mb-8 lg:hidden">
@@ -74,7 +70,7 @@ export default function Login() {
               <div className="relative">
                 <MailIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input type="email" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} placeholder="exemple@email.com"
-                  className={`w-full pl-10 pr-4 py-3.5 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all ${errors.email ? 'border-red-400 bg-red-50' : 'border-gray-200'}`} />
+                  className={`premium-input w-full rounded-xl py-3.5 pl-10 pr-4 text-sm transition-all focus:outline-none ${errors.email ? 'border-red-400 bg-red-50' : ''}`} />
               </div>
               {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
             </div>
@@ -87,7 +83,7 @@ export default function Login() {
               <div className="relative">
                 <LockIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
                 <input type={showPwd ? 'text' : 'password'} value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} placeholder="••••••••"
-                  className={`w-full pl-10 pr-12 py-3.5 bg-gray-50 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-green-500/30 focus:border-green-400 transition-all ${errors.password ? 'border-red-400 bg-red-50' : 'border-gray-200'}`} />
+                  className={`premium-input w-full rounded-xl py-3.5 pl-10 pr-12 text-sm transition-all focus:outline-none ${errors.password ? 'border-red-400 bg-red-50' : ''}`} />
                 <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                   {showPwd ? <VisibilityOffIcon sx={{ fontSize: 16 }} /> : <VisibilityIcon sx={{ fontSize: 16 }} />}
                 </button>
@@ -96,7 +92,7 @@ export default function Login() {
             </div>
 
             <button type="submit" disabled={loading}
-              className="w-full py-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white font-bold rounded-2xl transition-all shadow-lg shadow-green-200 flex items-center justify-center gap-2">
+              className="luxury-button flex w-full items-center justify-center gap-2 rounded-2xl py-4 font-bold text-white shadow-lg transition-all disabled:bg-gray-300">
               {loading ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <>Se connecter <ArrowForwardIcon sx={{ fontSize: 16 }} /></>}
             </button>
           </form>

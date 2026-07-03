@@ -15,6 +15,8 @@ import CheckIcon from '@mui/icons-material/Check';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { useProducts } from '../context/ProductContext';
+import { useAuth } from '../context/AuthContext';
+import { getDisplayPricing } from '../lib/pricing';
 import ProductCard from '../components/ProductCard';
 import Loader from '../components/Loader';
 import ProductImage from '../components/ProductImage';
@@ -36,6 +38,7 @@ const mockRelated = [
 export default function ProductDetail() {
   const { id } = useParams();
   const { addToCart } = useCart();
+  const { user } = useAuth();
   const { toggleWishlist, isWishlisted } = useWishlist();
   const { getProductById, products } = useProducts();
   const contextProduct = getProductById(id);
@@ -54,7 +57,14 @@ export default function ProductDetail() {
       .finally(() => setLoading(false));
   }, [contextProduct, id]);
 
-  const handleAddToCart = () => { addToCart(product, qty); setAdded(true); setTimeout(() => setAdded(false), 2000); };
+  const displayPricing = getDisplayPricing(product, user);
+  const outOfStock = Number(product.stock) <= 0;
+  const handleAddToCart = () => {
+    if (outOfStock) return;
+    addToCart({ ...product, price: displayPricing.price, regularPrice: product.price }, qty);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2000);
+  };
   const discount = product.originalPrice ? Math.round((1 - product.price / product.originalPrice) * 100) : null;
   const wishlisted = isWishlisted(product._id);
   const brandName = typeof product.brand === 'object' ? product.brand?.name : product.brand;
@@ -62,7 +72,7 @@ export default function ProductDetail() {
   if (loading) return <Loader />;
 
   return (
-    <div className="min-h-screen bg-gray-50/30">
+    <div className="shop-shell min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div className="flex items-center gap-2 text-sm text-gray-500">
           <Link to="/" className="hover:text-green-600">Accueil</Link>
@@ -74,13 +84,14 @@ export default function ProductDetail() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-card overflow-hidden mb-8">
+        <div className="premium-panel mb-8 overflow-hidden rounded-3xl">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0">
-            <div className="bg-gray-50 aspect-square flex items-center justify-center relative p-0">
+            <div className="relative flex aspect-square items-center justify-center bg-gradient-to-br from-[#fffdfb] via-[#fff7f5] to-[#eee1d5] p-0">
               <ProductImage product={product} className="absolute inset-0 z-10 h-full w-full" />
               <div className="text-[180px] select-none opacity-80">💊</div>
-              {product.isNew && <span className="absolute top-5 left-5 z-20 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full">NOUVEAU</span>}
-              {discount && <span className="absolute top-5 right-5 z-20 bg-red-500 text-white text-sm font-bold px-3 py-1.5 rounded-full">-{discount}%</span>}
+              {product.isNew && <span className="absolute left-5 top-5 z-20 rounded-full bg-[#221a1e] px-3 py-1 text-xs font-bold text-[#f3df9b]">NOUVEAU</span>}
+              {discount && <span className="absolute right-5 top-5 z-20 rounded-full bg-[#9e5149] px-3 py-1.5 text-sm font-bold text-white">-{discount}%</span>}
+              {outOfStock && <span className="absolute left-5 top-14 z-20 rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold text-white shadow-lg">Rupture de stock</span>}
               <button onClick={() => toggleWishlist(product)}
                 className={`absolute bottom-5 right-5 z-20 w-10 h-10 rounded-xl flex items-center justify-center shadow-md transition-all ${wishlisted ? 'bg-red-500 text-white' : 'bg-white text-gray-500 hover:bg-red-50 hover:text-red-500'}`}>
                 {wishlisted ? <FavoriteIcon sx={{ fontSize: 20 }} /> : <FavoriteBorderIcon sx={{ fontSize: 20 }} />}
@@ -88,7 +99,7 @@ export default function ProductDetail() {
             </div>
 
             <div className="p-8 lg:p-10 flex flex-col">
-              <p className="text-xs font-semibold text-green-600 uppercase tracking-wider mb-2">{brandName}</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#9d7b40]">{brandName}</p>
               <h1 className="text-2xl md:text-3xl font-black text-gray-900 mb-3">{product.name}</h1>
               <div className="flex items-center gap-2 mb-4">
                 <div className="flex gap-0.5">
@@ -102,18 +113,24 @@ export default function ProductDetail() {
                 <span className="text-sm text-gray-400">({product.numReviews} avis)</span>
               </div>
               <div className="flex items-baseline gap-3 mb-6">
-                <span className="text-3xl font-black text-gray-900">{product.price?.toFixed(2)} MAD</span>
+                <span className="text-3xl font-black text-gray-900">{displayPricing.price?.toFixed(2)} MAD</span>
+                {displayPricing.showWholesale && <span className="text-lg text-gray-400 line-through">{displayPricing.regularPrice?.toFixed(2)} MAD</span>}
                 {product.originalPrice && <span className="text-lg text-gray-400 line-through">{product.originalPrice?.toFixed(2)} MAD</span>}
               </div>
+              {displayPricing.showWholesale && (
+                <span className="mb-5 inline-flex w-fit rounded-full bg-green-50 px-3 py-1 text-xs font-black uppercase tracking-wide text-green-700">
+                  {displayPricing.badge}
+                </span>
+              )}
               <p className="text-gray-600 text-sm leading-relaxed mb-6">{product.description}</p>
               <div className="flex items-center gap-2 mb-6">
-                <div className={`w-2 h-2 rounded-full ${product.stock > 0 ? 'bg-green-500' : 'bg-red-500'}`} />
-                <span className={`text-sm font-semibold ${product.stock > 0 ? 'text-green-600' : 'text-red-600'}`}>
-                  {product.stock > 0 ? `En stock (${product.stock} disponibles)` : 'Rupture de stock'}
+                <div className={`w-2 h-2 rounded-full ${outOfStock ? 'bg-red-500' : 'bg-green-500'}`} />
+                <span className={`text-sm font-semibold ${outOfStock ? 'text-red-600' : 'text-green-600'}`}>
+                  {outOfStock ? 'Rupture de stock' : `En stock (${product.stock} disponibles)`}
                 </span>
               </div>
-              {product.stock > 0 && (
-                <>
+              <>
+                {!outOfStock && (
                   <div className="flex items-center gap-4 mb-4">
                     <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
                       <button onClick={() => setQty(q => Math.max(1, q - 1))} className="px-4 py-3 hover:bg-gray-50 transition-colors">
@@ -126,12 +143,17 @@ export default function ProductDetail() {
                     </div>
                     <span className="text-sm text-gray-400">Max: {product.stock}</span>
                   </div>
-                  <button onClick={handleAddToCart}
-                    className={`flex items-center justify-center gap-2 py-4 rounded-2xl font-bold text-base transition-all shadow-lg ${added ? 'bg-green-500 text-white shadow-green-200' : 'bg-green-600 hover:bg-green-700 text-white shadow-green-200 hover:shadow-xl hover:-translate-y-0.5'}`}>
-                    {added ? <><CheckIcon sx={{ fontSize: 20 }} /> Ajouté au panier</> : <><ShoppingCartIcon sx={{ fontSize: 20 }} /> Ajouter au panier</>}
-                  </button>
-                </>
-              )}
+                )}
+                <button
+                  onClick={handleAddToCart}
+                  disabled={outOfStock}
+                  className={`flex items-center justify-center gap-2 rounded-2xl py-4 text-base font-bold text-white shadow-lg transition-all disabled:cursor-not-allowed disabled:bg-gray-400 disabled:shadow-none ${added ? 'bg-[#9e5149]' : 'luxury-button hover:-translate-y-0.5 hover:shadow-xl'}`}
+                >
+                  {outOfStock
+                    ? <><ShoppingCartIcon sx={{ fontSize: 20 }} /> Rupture de stock</>
+                    : added ? <><CheckIcon sx={{ fontSize: 20 }} /> Ajouté au panier</> : <><ShoppingCartIcon sx={{ fontSize: 20 }} /> Ajouter au panier</>}
+                </button>
+              </>
               <div className="grid grid-cols-3 gap-3 mt-6 pt-6 border-t border-gray-100">
                 {[
                   { Icon: LocalShippingIcon, text: 'Livraison 24-48h' },
@@ -151,7 +173,7 @@ export default function ProductDetail() {
         </div>
 
         {/* Tabs */}
-        <div className="bg-white rounded-3xl border border-gray-100 shadow-card overflow-hidden mb-8">
+        <div className="premium-panel mb-8 overflow-hidden rounded-3xl">
           <div className="flex border-b border-gray-100">
             {['description', 'ingredients', 'avis'].map(tab => (
               <button key={tab} onClick={() => setActiveTab(tab)}
@@ -186,7 +208,7 @@ export default function ProductDetail() {
 
         <div>
           <h2 className="text-2xl font-black text-gray-900 mb-6">Produits similaires</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {(products.length ? products.filter((item) => item._id !== product._id).slice(0, 4) : mockRelated).map(p => <ProductCard key={p._id} product={p} />)}
           </div>
         </div>

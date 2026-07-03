@@ -26,9 +26,9 @@ export default function CategoryCard({ category, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="premium-panel group flex w-full flex-col items-center justify-center gap-3 rounded-2xl p-5 text-gray-950 transition-all duration-300 hover:-translate-y-1 hover:border-[#d6b24c]/60 hover:shadow-card-hover"
+      className="premium-panel group flex w-full flex-col items-center justify-center gap-3 rounded-2xl p-5 text-gray-950 transition-all duration-300 hover:-translate-y-1 hover:border-[#21a67a]/60 hover:shadow-card-hover"
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-950 text-[#d6b24c] ring-1 ring-[#d6b24c]/25 transition-colors group-hover:bg-[#17372d]">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fff0f6] text-[#c44473] ring-1 ring-pink-100 transition-colors group-hover:bg-[#0f6b55] group-hover:text-white">
         <Icon sx={{ fontSize: 22 }} />
       </div>
       <div className="text-center">

@@ -7,6 +7,14 @@ const userSchema = new mongoose.Schema({
   password: { type: String, required: true, minlength: 6 },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
   phone: { type: String, default: '' },
+  business: {
+    isProfessional: { type: Boolean, default: false },
+    isVerified: { type: Boolean, default: false },
+    pharmacyName: { type: String, default: '' },
+    iceNumber: { type: String, default: '' },
+    city: { type: String, default: '' },
+    professionalPhone: { type: String, default: '' },
+  },
   address: {
     street: String,
     city: String,

@@ -16,7 +16,7 @@ export default function Wishlist() {
         <h2 className="text-2xl font-black text-gray-900 mb-3">Votre liste de souhaits est vide</h2>
         <p className="text-gray-500 mb-8 text-center max-w-sm">Explorez nos produits et ajoutez vos articles préférés.</p>
         <Link to="/products"
-          className="inline-flex items-center gap-2 px-6 py-3.5 bg-green-600 hover:bg-green-700 text-white font-bold rounded-2xl transition-all shadow-lg shadow-green-200">
+          className="luxury-button inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 font-bold text-white shadow-lg transition-all">
           Découvrir nos produits <ArrowForwardIcon sx={{ fontSize: 16 }} />
         </Link>
       </div>
@@ -24,7 +24,7 @@ export default function Wishlist() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/40">
+    <div className="shop-shell min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-2xl md:text-3xl font-black text-gray-900 flex items-center gap-3">
@@ -32,7 +32,7 @@ export default function Wishlist() {
             Mes Favoris ({wishlist.length})
           </h1>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
           {wishlist.map(p => <ProductCard key={p._id} product={p} />)}
         </div>
       </div>

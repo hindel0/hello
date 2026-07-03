@@ -62,6 +62,7 @@ router.post('/', protect, async (req, res) => {
     const productIds = [...quantitiesByProduct.keys()];
     const products = await Product.find({ _id: { $in: productIds }, isActive: true });
     const productsById = new Map(products.map(product => [product._id.toString(), product]));
+    const hasWholesaleAccess = Boolean(req.user.business?.isProfessional && req.user.business?.isVerified);
 
     const orderItems = [];
     for (const [productId, quantity] of quantitiesByProduct) {
@@ -78,7 +79,7 @@ router.post('/', protect, async (req, res) => {
       orderItems.push({
         product: product._id,
         name: product.name,
-        price: product.price,
+        price: hasWholesaleAccess && product.wholesalePrice ? product.wholesalePrice : product.price,
         quantity,
         image: product.image || product.images?.[0] || '',
       });
@@ -120,12 +121,17 @@ router.get('/my', protect, async (req, res) => {
 // GET /api/orders - admin: all orders
 router.get('/', protect, adminOnly, async (req, res) => {
   try {
-    const { status, page = 1, limit = 20 } = req.query;
-    const filter = status ? { status } : {};
+    const { status, statuses, page = 1, limit = 20 } = req.query;
+    const requestedStatuses = statuses
+      ? String(statuses).split(',').map(value => value.trim()).filter(Boolean)
+      : [];
+    const filter = requestedStatuses.length > 0
+      ? { status: { $in: requestedStatuses } }
+      : status ? { status } : {};
     const skip = (Number(page) - 1) * Number(limit);
 
     const [orders, total] = await Promise.all([
-      Order.find(filter).populate('user', 'name email').sort('-createdAt').skip(skip).limit(Number(limit)),
+      Order.find(filter).populate('user', 'name email role business').sort('-createdAt').skip(skip).limit(Number(limit)),
       Order.countDocuments(filter),
     ]);
     res.json({ orders, total, page: Number(page), pages: Math.ceil(total / Number(limit)) });
@@ -137,7 +143,7 @@ router.get('/', protect, adminOnly, async (req, res) => {
 // GET /api/orders/:id - get single order
 router.get('/:id', protect, async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate('user', 'name email');
+    const order = await Order.findById(req.params.id).populate('user', 'name email role business');
     if (!order) return res.status(404).json({ message: 'Commande non trouvee' });
 
     if (order.user._id.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
@@ -153,8 +159,14 @@ router.get('/:id', protect, async (req, res) => {
 // PUT /api/orders/:id/status - admin update status
 router.put('/:id/status', protect, adminOnly, async (req, res) => {
   try {
-    const { status } = req.body;
+    const { status, trackingNumber } = req.body;
+    const allowedStatuses = ['pending', 'processing', 'ready_to_ship', 'shipped', 'delivered', 'cancelled'];
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ message: 'Statut invalide' });
+    }
+
     const update = { status };
+    if (trackingNumber !== undefined) update.trackingNumber = String(trackingNumber).trim();
     if (status === 'delivered') update.deliveredAt = new Date();
 
     const order = await Order.findByIdAndUpdate(req.params.id, update, { new: true });
